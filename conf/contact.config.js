@@ -20,6 +20,12 @@ module.exports = {
   CONTACT_INSTAGRAM:
     process.env.NEXT_PUBLIC_CONTACT_INSTAGRAM ||
     'https://www.instagram.com/bass_xiao/', // 您的instagram地址
+  CONTACT_DOUYIN:
+    process.env.NEXT_PUBLIC_CONTACT_DOUYIN ||
+    'https://www.douyin.com/user/MS4wLjABAAAAdo9ZyuN8RuBagJQaVIP3GLwvvESfNQEJRrY21URGUghuXqH-P25Ts9JHZEKwceKL', // 抖音主页
+  CONTACT_FACEBOOK:
+    process.env.NEXT_PUBLIC_CONTACT_FACEBOOK ||
+    'https://www.facebook.com/xiao.bass', // facebook 主页
   CONTACT_BILIBILI: process.env.NEXT_PUBLIC_CONTACT_BILIBILI || '', // B站主页
   CONTACT_YOUTUBE: process.env.NEXT_PUBLIC_CONTACT_YOUTUBE || '', // Youtube主页
   CONTACT_XIAOHONGSHU:

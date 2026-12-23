@@ -13,10 +13,16 @@ const SocialButton = () => {
   const CONTACT_EMAIL = siteConfig('CONTACT_EMAIL')
   const CONTACT_XIAOHONGSHU = siteConfig('CONTACT_XIAOHONGSHU')
   const CONTACT_WEHCHAT_PUBLIC = siteConfig('CONTACT_WEHCHAT_PUBLIC')
+  const CONTACT_DOUYIN = siteConfig('CONTACT_DOUYIN')
+  const CONTACT_FACEBOOK = siteConfig('CONTACT_FACEBOOK')
 
   const [qrCodeShow, setQrCodeShow] = useState(false)
   const openPopover = () => setQrCodeShow(true)
   const closePopover = () => setQrCodeShow(false)
+
+  const [channelsQrShow, setChannelsQrShow] = useState(false)
+  const openChannelsPopover = () => setChannelsQrShow(true)
+  const closeChannelsPopover = () => setChannelsQrShow(false)
 
   return (
     <div className='w-52 justify-center flex-wrap flex my-2'>
@@ -102,6 +108,15 @@ const SocialButton = () => {
             <i className='fab fa-instagram transform hover:scale-125 duration-150' />
           </a>
         )}
+        {CONTACT_FACEBOOK && (
+          <a
+            target='_blank'
+            rel='noreferrer'
+            title={'facebook'}
+            href={CONTACT_FACEBOOK}>
+            <i className='fab fa-facebook transform hover:scale-125 duration-150' />
+          </a>
+        )}
         {CONTACT_EMAIL && (
           <a
             onClick={e => handleEmailClick(e, emailIcon, CONTACT_EMAIL)}
@@ -152,6 +167,15 @@ const SocialButton = () => {
             />
           </a>
         )}
+        {CONTACT_DOUYIN && (
+          <a
+            target='_blank'
+            rel='noreferrer'
+            title={'抖音'}
+            href={CONTACT_DOUYIN}>
+            <i className='fab fa-tiktok transform hover:scale-125 duration-150' />
+          </a>
+        )}
         {CONTACT_WEHCHAT_PUBLIC && (
           <button
             onMouseEnter={openPopover}
@@ -173,6 +197,26 @@ const SocialButton = () => {
             </div>
           </button>
         )}
+        <button
+          onMouseEnter={openChannelsPopover}
+          onMouseLeave={closeChannelsPopover}
+          aria-label={'微信视频号'}
+          className='relative'>
+          <div id='channels-button'>
+            <i className='fab fa-weixin transform hover:scale-125 duration-150' />
+          </div>
+          {/* 二维码弹框 */}
+          <div
+            className={
+              (channelsQrShow ? 'opacity-100 ' : ' invisible opacity-0') +
+              ' z-40 absolute bottom-8 -left-14 bg-white shadow-xl transition-all duration-200 text-center'
+            }>
+            <div className='p-2 mt-1 w-28 h-28'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src='/brand/channels.jpeg' alt='微信视频号' />
+            </div>
+          </div>
+        </button>
       </div>
     </div>
   )
