@@ -1,6 +1,7 @@
+import QrCode from '@/components/QrCode'
 import { siteConfig } from '@/lib/config'
 import { handleEmailClick } from '@/lib/plugins/mailEncrypt'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 /**
  * 社交联系方式按钮组
@@ -10,6 +11,12 @@ import { useRef } from 'react'
 const SocialButton = () => {
   const emailIcon = useRef(null)
   const CONTACT_EMAIL = siteConfig('CONTACT_EMAIL')
+  const CONTACT_XIAOHONGSHU = siteConfig('CONTACT_XIAOHONGSHU')
+  const CONTACT_WEHCHAT_PUBLIC = siteConfig('CONTACT_WEHCHAT_PUBLIC')
+
+  const [qrCodeShow, setQrCodeShow] = useState(false)
+  const openPopover = () => setQrCodeShow(true)
+  const closePopover = () => setQrCodeShow(false)
 
   return (
     <div className='w-52 justify-center flex-wrap flex my-2'>
@@ -130,6 +137,41 @@ const SocialButton = () => {
             href={siteConfig('CONTACT_YOUTUBE')}>
             <i className='fab fa-youtube transform hover:scale-125 duration-150' />
           </a>
+        )}
+        {CONTACT_XIAOHONGSHU && (
+          <a
+            target='_blank'
+            rel='noreferrer'
+            title={'小红书'}
+            href={CONTACT_XIAOHONGSHU}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className='transform hover:scale-125 duration-150 w-6'
+              src='/svg/xiaohongshu.svg'
+              alt='小红书'
+            />
+          </a>
+        )}
+        {CONTACT_WEHCHAT_PUBLIC && (
+          <button
+            onMouseEnter={openPopover}
+            onMouseLeave={closePopover}
+            aria-label={'微信公众号'}
+            className='relative'>
+            <div id='wechat-button'>
+              <i className='fab fa-weixin transform hover:scale-125 duration-150' />
+            </div>
+            {/* 二维码弹框 */}
+            <div
+              className={
+                (qrCodeShow ? 'opacity-100 ' : ' invisible opacity-0') +
+                ' z-40 absolute bottom-8 -left-14 bg-white shadow-xl transition-all duration-200 text-center'
+              }>
+              <div className='p-2 mt-1 w-28 h-28'>
+                {qrCodeShow && <QrCode value={CONTACT_WEHCHAT_PUBLIC} />}
+              </div>
+            </div>
+          </button>
         )}
       </div>
     </div>

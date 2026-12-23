@@ -65,7 +65,7 @@ const LayoutBase = props => {
     return (
         <div
             id='theme-proxio'
-            className={`${siteConfig('FONT_STYLE')} min-h-screen flex flex-col dark:bg-dark scroll-smooth`}>
+            className={`font-sans min-h-screen flex flex-col dark:bg-dark scroll-smooth`}>
             <Style />
             {/* 页头 */}
             <Header {...props} />
@@ -328,15 +328,15 @@ const Layout404 = props => {
                                     <SVG404 />
                                 </div>
                                 <h3 className='mb-5 text-2xl font-semibold text-dark dark:text-white'>
-                                    {siteConfig('PROXIO_404_TITLE')}
+                                    {siteConfig('PROXIO_404_TITLE', null, CONFIG)}
                                 </h3>
                                 <p className='mb-8 text-base text-body-color dark:text-dark-6'>
-                                    {siteConfig('PROXIO_404_TEXT')}
+                                    {siteConfig('PROXIO_404_TEXT', null, CONFIG)}
                                 </p>
                                 <SmartLink
                                     href='/'
                                     className='py-3 text-base font-medium text-white transition rounded-md bg-dark px-7 hover:bg-primary'>
-                                    {siteConfig('PROXIO_404_BACK')}
+                                    {siteConfig('PROXIO_404_BACK', null, CONFIG)}
                                 </SmartLink>
                             </div>
                         </div>
@@ -373,10 +373,10 @@ const LayoutPostList = props => {
                                 {!slotTitle && (
                                     <>
                                         <span className='mb-2 block text-lg font-semibold text-primary'>
-                                            {siteConfig('PROXIO_BLOG_TITLE')}
+                                            {siteConfig('PROXIO_BLOG_TITLE', null, CONFIG)}
                                         </span>
                                         <h2 className='mb-4 text-3xl font-bold text-dark dark:text-white sm:text-4xl md:text-[40px] md:leading-[1.2]'>
-                                            {siteConfig('PROXIO_BLOG_TEXT_1')}
+                                            {siteConfig('PROXIO_BLOG_TEXT_1', null, CONFIG)}
                                         </h2>
 
                                     </>

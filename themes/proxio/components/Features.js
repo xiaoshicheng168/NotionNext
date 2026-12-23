@@ -5,6 +5,7 @@ import { SVGGifts } from './svg/SVGGifts'
 import { SVGTemplate } from './svg/SVGTemplate'
 import SmartLink from '@/components/SmartLink'
 import LazyImage from '@/components/LazyImage'
+import CONFIG from '../config'
 /**
  * 产品特性相关，将显示在首页中
  * @returns
@@ -20,33 +21,33 @@ export const Features = () => {
             <div className='w-full px-4'>
               <div className='mx-auto mb-12 lg:mb-[40px]'>
                 <span className='proxio-pill px-3 py-0.5 rounded-2xl border'>
-                  {siteConfig('PROXIO_FEATURE_TITLE')}
+                  {siteConfig('PROXIO_FEATURE_TITLE', null, CONFIG)}
                 </span>
                 <h2 className='my-5 text-3xl font-bold text-dark dark:text-white sm:text-4xl md:text-[40px] md:leading-[1.2]'>
-                  {siteConfig('PROXIO_FEATURE_TEXT_1')}
+                  {siteConfig('PROXIO_FEATURE_TEXT_1', null, CONFIG)}
                 </h2>
                 <p className='text-base text-body-color dark:text-dark-6'>
-                  {siteConfig('PROXIO_FEATURE_TEXT_2')}
+                  {siteConfig('PROXIO_FEATURE_TEXT_2', null, CONFIG)}
                 </p>
               </div>
             </div>
           </div>
-          {/* 支持三个特性 */}
-          <div className='-mx-4 flex flex-col md:flex-row gap-4 px-4'>
+          {/* 支持四个特性 */}
+          <div className='-mx-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 px-4'>
 
             <div className='proxio-card w-full p-6 rounded-xl border'>
               <div className='wow fadeInUp group flex-col space-y-2 flex' data-wow-delay='.1s'>
                 <div className='flex w-12 h-12'>
                   <div className='proxio-card overflow-hidden w-full flex justify-center items-center rounded-xl border dark:text-white'>
-                    <i className={siteConfig('PROXIO_FEATURE_1_ICON_CLASS') + ' absolute'}></i>
-                    <LazyImage src={siteConfig('PROXIO_FEATURE_1_ICON_IMG_URL')} className='z-10' />
+                    <i className={siteConfig('PROXIO_FEATURE_1_ICON_CLASS', null, CONFIG) + ' absolute'}></i>
+                    <LazyImage src={siteConfig('PROXIO_FEATURE_1_ICON_IMG_URL', null, CONFIG)} className='z-10' />
                   </div>
                 </div>
                 <h4 className='mb-3 text-xl font-bold text-dark dark:text-white'>
-                  {siteConfig('PROXIO_FEATURE_1_TITLE_1')}
+                  {siteConfig('PROXIO_FEATURE_1_TITLE_1', null, CONFIG)}
                 </h4>
                 <p className='mb-8 text-body-color dark:text-dark-6 lg:mb-9'>
-                  {siteConfig('PROXIO_FEATURE_1_TEXT_1')}
+                  {siteConfig('PROXIO_FEATURE_1_TEXT_1', null, CONFIG)}
                 </p>
               </div>
             </div>
@@ -55,15 +56,15 @@ export const Features = () => {
               <div className='wow fadeInUp group flex-col space-y-2 flex' data-wow-delay='.1s'>
                 <div className='flex w-12 h-12'>
                   <div className='proxio-card overflow-hidden w-full flex justify-center items-center rounded-xl border dark:text-white'>
-                    <i className={siteConfig('PROXIO_FEATURE_2_ICON_CLASS')}></i>
-                    <LazyImage src={siteConfig('PROXIO_FEATURE_2_ICON_IMG_URL')} className='z-10' />
+                    <i className={siteConfig('PROXIO_FEATURE_2_ICON_CLASS', null, CONFIG)}></i>
+                    <LazyImage src={siteConfig('PROXIO_FEATURE_2_ICON_IMG_URL', null, CONFIG)} className='z-10' />
                   </div>
                 </div>
                 <h4 className='mb-3 text-xl font-bold text-dark dark:text-white'>
-                  {siteConfig('PROXIO_FEATURE_2_TITLE_1')}
+                  {siteConfig('PROXIO_FEATURE_2_TITLE_1', null, CONFIG)}
                 </h4>
                 <p className='mb-8 text-body-color dark:text-dark-6 lg:mb-9'>
-                  {siteConfig('PROXIO_FEATURE_2_TEXT_1')}
+                  {siteConfig('PROXIO_FEATURE_2_TEXT_1', null, CONFIG)}
                 </p>
               </div>
             </div>
@@ -72,15 +73,32 @@ export const Features = () => {
               <div className='wow fadeInUp group flex-col space-y-2 flex' data-wow-delay='.1s'>
                 <div className='flex w-12 h-12'>
                   <div className='proxio-card overflow-hidden w-full flex justify-center items-center rounded-xl border dark:text-white'>
-                    <i className={siteConfig('PROXIO_FEATURE_3_ICON_CLASS')}></i>
-                    <LazyImage src={siteConfig('PROXIO_FEATURE_3_ICON_IMG_URL')} className='z-10' />
+                    <i className={siteConfig('PROXIO_FEATURE_3_ICON_CLASS', null, CONFIG)}></i>
+                    <LazyImage src={siteConfig('PROXIO_FEATURE_3_ICON_IMG_URL', null, CONFIG)} className='z-10' />
                   </div>
                 </div>
                 <h4 className='mb-3 text-xl font-bold text-dark dark:text-white'>
-                  {siteConfig('PROXIO_FEATURE_3_TITLE_1')}
+                  {siteConfig('PROXIO_FEATURE_3_TITLE_1', null, CONFIG)}
                 </h4>
                 <p className='mb-8 text-body-color dark:text-dark-6 lg:mb-9'>
-                  {siteConfig('PROXIO_FEATURE_3_TEXT_1')}
+                  {siteConfig('PROXIO_FEATURE_3_TEXT_1', null, CONFIG)}
+                </p>
+              </div>
+            </div>
+
+            <div className='proxio-card w-full p-6 rounded-xl border'>
+              <div className='wow fadeInUp group flex-col space-y-2 flex' data-wow-delay='.1s'>
+                <div className='flex w-12 h-12'>
+                  <div className='proxio-card overflow-hidden w-full flex justify-center items-center rounded-xl border dark:text-white'>
+                    <i className={siteConfig('PROXIO_FEATURE_4_ICON_CLASS', null, CONFIG)}></i>
+                    <LazyImage src={siteConfig('PROXIO_FEATURE_4_ICON_IMG_URL', null, CONFIG)} className='z-10' />
+                  </div>
+                </div>
+                <h4 className='mb-3 text-xl font-bold text-dark dark:text-white'>
+                  {siteConfig('PROXIO_FEATURE_4_TITLE_1', null, CONFIG)}
+                </h4>
+                <p className='mb-8 text-body-color dark:text-dark-6 lg:mb-9'>
+                  {siteConfig('PROXIO_FEATURE_4_TEXT_1', null, CONFIG)}
                 </p>
               </div>
             </div>
@@ -89,9 +107,9 @@ export const Features = () => {
 
           <div className='mt-8 w-full flex justify-center items-center'>
             <SmartLink
-              href={siteConfig('PROXIO_FEATURE_BUTTON_URL', '')}
+              href={siteConfig('PROXIO_FEATURE_BUTTON_URL', '', CONFIG)}
               className='proxio-outline-button px-4 py-2 rounded-3xl border text-base font-medium duration-200'>
-              {siteConfig('PROXIO_FEATURE_BUTTON_TEXT')}
+              {siteConfig('PROXIO_FEATURE_BUTTON_TEXT', null, CONFIG)}
               <i className="pl-4 fa-solid fa-arrow-right"></i>
             </SmartLink>
           </div>

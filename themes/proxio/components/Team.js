@@ -2,12 +2,13 @@
 import { siteConfig } from '@/lib/config'
 import LazyImage from '@/components/LazyImage'
 import SmartLink from '@/components/SmartLink'
+import CONFIG from '../config'
 /**
  * 作者团队
  * @returns 
  */
 export const Team = () => {
-    const PROXIO_ABOUT_PHOTO_URL = siteConfig('PROXIO_ABOUT_PHOTO_URL')
+    const PROXIO_ABOUT_PHOTO_URL = siteConfig('PROXIO_ABOUT_PHOTO_URL', null, CONFIG)
     const AUTHOR = siteConfig('AUTHOR')
 
     return (
@@ -26,30 +27,30 @@ export const Team = () => {
                         <div className='flex flex-col space-y-4 justify-between max-w-[485px]'>
                             <div>
                                 <span className='proxio-pill px-3 py-0.5 mb-2 rounded-2xl border'>
-                                    {siteConfig('PROXIO_ABOUT_TITLE')}
+                                    {siteConfig('PROXIO_ABOUT_TITLE', null, CONFIG)}
                                 </span>
                             </div>
                             <h2 className='mb-3 text-xl md:text-3xl leading-[1.2] dark:text-white '>
-                                {siteConfig('PROXIO_ABOUT_TEXT_1')}
+                                {siteConfig('PROXIO_ABOUT_TEXT_1', null, CONFIG)}
                             </h2>
                             <p
                                 dangerouslySetInnerHTML={{
-                                    __html: siteConfig('PROXIO_ABOUT_TEXT_2')
+                                    __html: siteConfig('PROXIO_ABOUT_TEXT_2', null, CONFIG)
                                 }}
                                 className='text-base text-body-color dark:text-dark-6'></p>
                             {/* 数值四宫格 */}
                             <div className='grid grid-cols-2 grid-rows-2 pt-6 gap-4'>
-                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_1')} v={siteConfig('PROXIO_ABOUT_VAL_1')} />
-                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_2')} v={siteConfig('PROXIO_ABOUT_VAL_2')} />
-                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_3')} v={siteConfig('PROXIO_ABOUT_VAL_3')} />
-                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_4')} v={siteConfig('PROXIO_ABOUT_VAL_4')} />
+                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_1', null, CONFIG)} v={siteConfig('PROXIO_ABOUT_VAL_1', null, CONFIG)} />
+                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_2', null, CONFIG)} v={siteConfig('PROXIO_ABOUT_VAL_2', null, CONFIG)} />
+                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_3', null, CONFIG)} v={siteConfig('PROXIO_ABOUT_VAL_3', null, CONFIG)} />
+                                <KeyVal k={siteConfig('PROXIO_ABOUT_KEY_4', null, CONFIG)} v={siteConfig('PROXIO_ABOUT_VAL_4', null, CONFIG)} />
                             </div>
 
                             <div className='mt-8 w-full flex justify-end py-2'>
                                 <SmartLink
-                                    href={siteConfig('PROXIO_ABOUT_BUTTON_URL', '')}
+                                    href={siteConfig('PROXIO_ABOUT_BUTTON_URL', '', CONFIG)}
                                     className='proxio-outline-button px-4 py-2 rounded-3xl border text-base font-medium duration-200'>
-                                    {siteConfig('PROXIO_ABOUT_BUTTON_TEXT')}
+                                    {siteConfig('PROXIO_ABOUT_BUTTON_TEXT', null, CONFIG)}
                                     <i className="pl-4 fa-solid fa-arrow-right"></i>
                                 </SmartLink>
                             </div>

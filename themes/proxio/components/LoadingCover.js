@@ -1,9 +1,10 @@
 import { siteConfig } from '@/lib/config';
 import { useEffect, useState } from 'react';
+import CONFIG from '../config';
 
 const LoadingCover = ({ onFinishLoading }) => {
     const [isVisible, setIsVisible] = useState(true);
-    const welcomeText = siteConfig('PROXIO_WELCOME_TEXT', '欢迎来到我们的网站！');
+    const welcomeText = siteConfig('PROXIO_WELCOME_TEXT', '欢迎来到我们的网站！', CONFIG);
 
     // 定义颜色变量
     const colors = {

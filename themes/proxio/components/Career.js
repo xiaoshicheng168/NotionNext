@@ -2,12 +2,13 @@
 /* eslint-disable react/no-unescaped-entities */
 import { siteConfig } from '@/lib/config'
 import SmartLink from '@/components/SmartLink'
+import CONFIG from '../config'
 
 /**
  * 首页的生涯模块
  */
 export const Career = () => {
-  const Careers = siteConfig('PROXIO_CAREERS')
+  const Careers = siteConfig('PROXIO_CAREERS', null, CONFIG)
   return (
     <>
       {/* <!-- ====== About Section Start --> */}
@@ -20,11 +21,11 @@ export const Career = () => {
             <div className='w-full px-4 lg:w-1/2'>
               <div className='mb-12 max-w-[540px] lg:mb-0'>
                 <span className='proxio-pill px-3 py-0.5 rounded-2xl border'>
-                  {siteConfig('PROXIO_CAREER_TITLE')}
+                  {siteConfig('PROXIO_CAREER_TITLE', null, CONFIG)}
                 </span>
                 <h2
                   className='mb-10 text-3xl font-semibold leading-relaxed text-dark dark:text-white'
-                >{siteConfig('PROXIO_CAREER_TEXT')}</h2>
+                >{siteConfig('PROXIO_CAREER_TEXT', null, CONFIG)}</h2>
               </div>
             </div>
 

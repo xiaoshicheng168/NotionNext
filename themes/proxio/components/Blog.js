@@ -43,11 +43,11 @@ export const Blog = ({ posts }) => {
             <div className='w-full px-4 py-4'>
               <div className='mx-auto max-w-[485px] text-center space-y-4'>
                 <span className='proxio-pill px-3 py-0.5 rounded-2xl mb-2 border'>
-                  {siteConfig('PROXIO_BLOG_TITLE')}
+                  {siteConfig('PROXIO_BLOG_TITLE', null, CONFIG)}
                 </span>
 
                 <h2 className='text-3xl font-bold text-dark dark:text-white sm:text-4xl md:text-[40px] md:leading-[1.2]'>
-                  {siteConfig('PROXIO_BLOG_TEXT_1')}
+                  {siteConfig('PROXIO_BLOG_TEXT_1', null, CONFIG)}
                 </h2>
               </div>
             </div>

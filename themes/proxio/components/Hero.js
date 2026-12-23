@@ -8,7 +8,7 @@ import SmartLink from '@/components/SmartLink'
  * 英雄大图区块
  */
 export const Hero = props => {
-  const config = props?.NOTION_CONFIG || CONFIG
+  const config = CONFIG
   const pageCover = props?.siteInfo?.pageCover
   const bannerImage =
     siteConfig('PROXIO_HERO_BANNER_IMAGE', null, config) || pageCover
@@ -72,7 +72,7 @@ export const Hero = props => {
                 {PROXIO_HERO_BUTTON_1_TEXT && (
                   <li>
                     <SmartLink
-                      href={siteConfig('PROXIO_HERO_BUTTON_1_URL', '')}
+                      href={siteConfig('PROXIO_HERO_BUTTON_1_URL', '', config)}
                       className='inline-flex items-center justify-center rounded-2xl bg-white px-7 py-[14px] text-center text-base font-medium text-dark shadow-1 transition duration-300 ease-in-out hover:bg-gray-2'>
                       {PROXIO_HERO_BUTTON_1_TEXT}
                     </SmartLink>
@@ -81,7 +81,7 @@ export const Hero = props => {
                 {PROXIO_HERO_BUTTON_2_TEXT && (
                   <li>
                     <SmartLink
-                      href={siteConfig('PROXIO_HERO_BUTTON_2_URL', '')}
+                      href={siteConfig('PROXIO_HERO_BUTTON_2_URL', '', config)}
                       className='inline-flex items-center justify-center rounded-2xl bg-white px-7 py-[14px] text-center text-base font-medium text-dark shadow-1 transition duration-300 ease-in-out hover:bg-gray-2'>
                       {PROXIO_HERO_BUTTON_2_ICON && (
                         <img className='mr-4 w-5' src={PROXIO_HERO_BUTTON_2_ICON} />
