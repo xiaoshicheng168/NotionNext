@@ -260,7 +260,16 @@ const nextConfig = {
           source: '/feed',
           destination: '/rss/feed.xml',
           permanent: true
-        }
+        },
+        // 旧站 URL 兼容跳转（心想世程 原站 → NotionNext，第三阶段切域名后生效）
+        { source: '/articles/:slug', destination: '/article/:slug', permanent: true },
+        { source: '/articles', destination: '/archive', permanent: true },
+        { source: '/modules', destination: '/archive', permanent: true },
+        { source: '/modules/ai-brain', destination: '/category/AI%E8%A7%82%E5%AF%9F', permanent: true },
+        { source: '/modules/biz-enablement', destination: '/archive', permanent: true },
+        { source: '/modules/club-ops', destination: '/category/%E8%A1%A8%E8%BE%BE%E6%88%90%E9%95%BF', permanent: true },
+        { source: '/modules/pharma-orange', destination: '/category/%E5%8C%BB%E8%8D%AF%E5%AE%9E%E8%B7%B5', permanent: true },
+        { source: '/modules/life-notes', destination: '/category/%E7%94%9F%E6%B4%BB%E6%89%8B%E8%AE%B0', permanent: true }
       ]
     },
   // 重写url
