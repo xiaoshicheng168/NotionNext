@@ -205,10 +205,34 @@ it.each([
     const props = await resolvePostProps({ ...options, revalidateReason: phase === 'build' ? 'build' : undefined })
     expect(props.post.title).toBe('Title')
     expect(props.post.blockMap).toBeUndefined()
+    expect(props.prev).toBeNull()
+    expect(props.next).toBeNull()
+    expect(props.recommendPosts).toEqual([])
     expect(JSON.stringify(props)).not.toContain(marker)
     expect(JSON.stringify(props)).not.toContain(digest)
   }
 )
+
+it('keeps the EmptyData oops fallback serializable when the site catalog is unavailable', async () => {
+  const cached = await getOrSetDataWithCache()
+  cached.notice = null
+  cached.allPages = [{
+    id: 1,
+    title: 'Notion data unavailable',
+    slug: 'oops',
+    type: 'Post',
+    status: 'Published',
+    date: { start_date: '2023-04-24', tagItems: [] }
+  }]
+  fetchNotionPageBlocks.mockRejectedValueOnce(new Error('Notion page not found'))
+  const props = await resolvePostProps({ prefix: 'oops', revalidateReason: 'build' })
+  expect(props.post.slug).toBe('oops')
+  expect(props.post.blockMap).toBeUndefined()
+  expect(props.prev).toBeNull()
+  expect(props.next).toBeNull()
+  expect(props.recommendPosts).toEqual([])
+  expect(Object.values(props).every(value => value !== undefined)).toBe(true)
+})
 
 it.each(['build', 'export'])('retains only filtered public body data after post-processing fails during %s', async phase => {
   if (phase === 'export') process.env.EXPORT = 'true'
