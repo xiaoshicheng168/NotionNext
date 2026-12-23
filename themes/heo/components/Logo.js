@@ -23,6 +23,13 @@ const Logo = props => {
             <Home className={'w-6 h-6 stroke-white stroke-2 '} />
           </div>
         </div>
+        {/* 品牌印章「世心程想」2×2 竖排 */}
+        <span className='name-seal ml-2' aria-hidden='true'>
+          <i>世</i>
+          <i>心</i>
+          <i>程</i>
+          <i>想</i>
+        </span>
       </div>
     </SmartLink>
   )

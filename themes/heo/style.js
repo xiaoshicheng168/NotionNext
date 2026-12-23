@@ -15,6 +15,37 @@ const Style = () => {
     CONFIG.HEO_COLOR_BG_DARK,
     CONFIG
   )
+  const primary = siteConfig('HEO_COLOR_PRIMARY', CONFIG.HEO_COLOR_PRIMARY, CONFIG)
+  const primaryHover = siteConfig(
+    'HEO_COLOR_PRIMARY_HOVER',
+    CONFIG.HEO_COLOR_PRIMARY_HOVER,
+    CONFIG
+  )
+  const primaryText = siteConfig(
+    'HEO_COLOR_PRIMARY_TEXT',
+    CONFIG.HEO_COLOR_PRIMARY_TEXT,
+    CONFIG
+  )
+  const accent = siteConfig('HEO_COLOR_ACCENT', CONFIG.HEO_COLOR_ACCENT, CONFIG)
+  const card = siteConfig('HEO_COLOR_CARD', CONFIG.HEO_COLOR_CARD, CONFIG)
+  const cardDark = siteConfig('HEO_COLOR_CARD_DARK', CONFIG.HEO_COLOR_CARD_DARK, CONFIG)
+  const cardMuted = siteConfig(
+    'HEO_COLOR_CARD_MUTED',
+    CONFIG.HEO_COLOR_CARD_MUTED,
+    CONFIG
+  )
+  const border = siteConfig('HEO_COLOR_BORDER', CONFIG.HEO_COLOR_BORDER, CONFIG)
+  const borderDark = siteConfig(
+    'HEO_COLOR_BORDER_DARK',
+    CONFIG.HEO_COLOR_BORDER_DARK,
+    CONFIG
+  )
+  const textLight = siteConfig('HEO_COLOR_TEXT', CONFIG.HEO_COLOR_TEXT, CONFIG)
+  const textSecondaryLight = siteConfig(
+    'HEO_COLOR_TEXT_SECONDARY',
+    CONFIG.HEO_COLOR_TEXT_SECONDARY,
+    CONFIG
+  )
 
   useEffect(() => {
     const rootStyle = document.documentElement.style
@@ -35,19 +66,19 @@ const Style = () => {
   return (
     <style jsx global>{`
       #theme-heo {
-        --heo-color-primary: #4f65f0;
-        --heo-color-primary-hover: #4f46e5;
-        --heo-color-primary-text: #ffffff;
-        --heo-color-accent: #ca8a04;
+        --heo-color-primary: ${primary};
+        --heo-color-primary-hover: ${primaryHover};
+        --heo-color-primary-text: ${primaryText};
+        --heo-color-accent: ${accent};
         --heo-color-bg: ${bgColor};
         --heo-color-bg-dark: ${bgDarkColor};
-        --heo-color-card: #ffffff;
-        --heo-color-card-dark: #1e1e1e;
-        --heo-color-card-muted: #f1f3f8;
-        --heo-color-border: #4f46e5;
-        --heo-color-border-dark: #ca8a04;
-        --heo-color-text-light: #000000;
-        --heo-color-text-secondary-light: #4b5563;
+        --heo-color-card: ${card};
+        --heo-color-card-dark: ${cardDark};
+        --heo-color-card-muted: ${cardMuted};
+        --heo-color-border: ${border};
+        --heo-color-border-dark: ${borderDark};
+        --heo-color-text-light: ${textLight};
+        --heo-color-text-secondary-light: ${textSecondaryLight};
         --heo-color-text-dark: #f3f4f6;
         --heo-color-text-secondary-dark: #d1d5db;
         --heo-color-text: var(--heo-color-text-light);

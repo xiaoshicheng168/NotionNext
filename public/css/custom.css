@@ -6,3 +6,175 @@
 .fa-info:before {
     content: "\f05a";
 }
+
+/* =====================================================================
+   心想世程 × NotionNext · heo 品牌融合（第一阶段）
+   设计令牌取自 Shared/dachengzi-journal/app/d-home.css（首页实际）：
+   纸 #f8f5ec · 墨 #202722 · 朱印 #b53621 · 灰 #5d6056 · 线 #cfcbbd
+   （globals.css 的 #b23a1f 为旧版，勿用）
+   ===================================================================== */
+
+#theme-heo {
+  --brand-paper: #f8f5ec;
+  --brand-ink: #202722;
+  --brand-accent: #b53621;
+  --brand-dim: #5d6056;
+  --brand-line: #cfcbbd;
+  --brand-song: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, "Times New Roman", serif;
+  --brand-kai: "Kaiti SC", "STKaiti", "KaiTi", var(--brand-song);
+}
+
+/* 纸纹噪点（点阵，替代原站 feTurbulence 的全屏叠加，避免 z-index 遮挡） */
+#theme-heo {
+  background-image: radial-gradient(rgba(32, 39, 34, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* 选中与滚动条 */
+#theme-heo ::selection { background: var(--brand-accent); color: var(--brand-paper); }
+#theme-heo ::-webkit-scrollbar-thumb { background: rgba(93, 96, 86, 0.45); }
+
+/* 标题与正文衬线 */
+#theme-heo h1,
+#theme-heo h2,
+#theme-heo h3 { font-family: var(--brand-song); }
+
+#theme-heo #notion-article,
+#theme-heo .notion {
+  font-family: var(--brand-song);
+  color: var(--heo-color-text);
+  line-height: 1.9;
+}
+#theme-heo #notion-article a,
+#theme-heo .notion a {
+  color: var(--brand-accent);
+  border-bottom: 1px solid rgba(181, 54, 33, 0.35);
+}
+#theme-heo #notion-article a:hover { border-bottom-color: var(--brand-accent); }
+
+/* 「」引用块 */
+#theme-heo #notion-article blockquote,
+#theme-heo .notion-quote {
+  position: relative;
+  margin: 1.7em 0;
+  padding: 1.1em 1.4em 1.1em 2.6em;
+  border: 0;
+  border-left: 3px solid var(--brand-accent);
+  background: rgba(181, 54, 33, 0.05);
+  border-radius: 0 6px 6px 0;
+  color: var(--brand-accent);
+}
+#theme-heo #notion-article blockquote::before,
+#theme-heo .notion-quote::before {
+  content: "「";
+  position: absolute;
+  left: 0.5em;
+  top: 0.25em;
+  font-size: 2.4em;
+  line-height: 1;
+  color: var(--brand-accent);
+  opacity: 0.5;
+}
+
+/* 首字下沉（仅正文首段为文字块时） */
+#theme-heo .notion-page > .notion-text:first-child::first-letter,
+#theme-heo .notion-page-content > .notion-text:first-child::first-letter {
+  float: left;
+  color: var(--brand-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.4em;
+  line-height: 0.85;
+  padding: 0.08em 0.12em 0 0;
+}
+
+/* 印章「世心程想」2×2 朱底白字竖排 rotate(-5deg) */
+.name-seal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  padding: 0.13em;
+  flex: none;
+  font-family: var(--brand-kai);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #fff9e9;
+  background: var(--brand-accent);
+  border-radius: 10% 6% 11% 5%;
+  box-shadow: 0 0 0 1.5px var(--brand-accent), inset 0 0 0 1.4px var(--brand-paper);
+  transform: rotate(-5deg);
+}
+.name-seal i { font-style: normal; }
+
+/* 单字方章 / 圈记 */
+.seal,
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.48em;
+  height: 1.48em;
+  flex: none;
+  color: var(--brand-accent);
+  font-family: var(--brand-kai);
+  font-size: 1.32em;
+  font-weight: 600;
+  border-radius: 9% 4% 12% 6%;
+  border: 1.4px solid currentColor;
+  transform: rotate(-3deg);
+  box-shadow: inset 0 0 0 2px var(--brand-paper), inset 0 0 0 2.7px currentColor;
+}
+
+/* 墨圈（円相） */
+.ink-circle {
+  position: absolute;
+  z-index: 0;
+  color: var(--brand-ink);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* 竖排题字 */
+.hero-vertical,
+.article-vertical {
+  writing-mode: vertical-rl;
+  font-family: var(--brand-kai);
+  letter-spacing: 0.4em;
+  color: var(--brand-dim);
+}
+
+/* 英雄区右侧竖排品牌主张（横幅卡片内） */
+#theme-heo #banners::after {
+  content: "读一点世界 · 玩一点创意 · 做一点改变";
+  position: absolute;
+  right: 1.25rem;
+  top: 1.5rem;
+  writing-mode: vertical-rl;
+  font-family: var(--brand-kai);
+  font-size: 0.78rem;
+  letter-spacing: 0.25em;
+  color: var(--brand-dim);
+  white-space: nowrap;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 空心描边字 */
+.ghost-num,
+.ghost-char {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(32, 39, 34, 0.13);
+  pointer-events: none;
+  user-select: none;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* 移动端：竖排题字隐藏 */
+@media (max-width: 1139px) {
+  .hero-vertical,
+  .article-vertical { display: none; }
+}
+
