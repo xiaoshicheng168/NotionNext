@@ -1,8 +1,9 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Comment from '@/components/Comment'
 import ArticleLock from '@/components/ArticleLock'
 import LazyImage from '@/components/LazyImage'
 import NotionPage from '@/components/NotionPage'
-import ShareBar from '@/components/ShareBar'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
@@ -66,6 +67,16 @@ const parseDirection = value => {
 }
 
 const getPostHref = post => post?.href || (post?.slug ? `/${post.slug}` : '#')
+
+/** 作品直达链接：按 slug 匹配 OPC_WORK_LINKS（slug 可能带 article/ 前缀，取末段比对） */
+const getWorkLink = slug => {
+  if (!slug) return null
+  const key = String(slug).split('/').filter(Boolean).pop()
+  const entry = list('OPC_WORK_LINKS').find(
+    item => item.split('|')[0] === key
+  )
+  return entry ? entry.split('|').slice(1).join('|') : null
+}
 
 /* ------------------------------------------------------------------ *
  * 基础件
@@ -143,7 +154,7 @@ const SiteHeader = () => {
         <SmartLink href='/' className='opc-brand'>
           <span className='opc-brand-mark' aria-hidden='true'>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src='/brand/portrait.jpg' alt={siteName()} />
+            <img src='/brand/avatar-square.png' alt={siteName()} />
           </span>
           <span className='whitespace-nowrap text-sm font-semibold tracking-[0.12em]'>
             {siteName()}
@@ -235,7 +246,7 @@ const AboutCard = ({ icon, cover, title }) => (
           src={cover}
           fallbackSrc='/bg_image.jpg'
           alt={`${title} 封面`}
-          className='h-full w-full object-cover'
+          className='h-full w-full object-contain'
         />
       </div>
     )}
@@ -333,55 +344,74 @@ const MethodPanel = () => {
 
 const PostCard = ({ post }) => {
   const cover = post?.pageCoverThumbnail || post?.pageCover
+  const workLink = getWorkLink(post?.slug)
 
   return (
-    <SmartLink
-      href={getPostHref(post)}
+    <div
       className={`opc-record group block transition ${
         cover ? 'md:flex md:items-center md:gap-6' : ''
       }`}
     >
-      {cover && (
-        <LazyImage
-          src={cover}
-          alt={`${post?.title || '文章'} 封面`}
-          className='mb-4 h-56 w-full rounded-md object-cover sm:h-64 md:mb-0 md:h-48 md:w-[35%] md:max-w-[360px] md:min-w-[260px]'
-        />
-      )}
-      <div className={`min-w-0 flex-1 ${cover ? 'md:py-4 md:pr-3' : ''}`}>
-        <div className='flex items-baseline justify-between gap-4'>
-          <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
-            <span className='opc-muted text-xs tabular-nums'>
-              {post?.publishDay || post?.lastEditedDay || '长期记录'}
-            </span>
-            <h3
-              className={`font-semibold ${
-                cover ? 'text-lg md:text-xl' : 'text-base'
+      <SmartLink
+        href={getPostHref(post)}
+        className={`block min-w-0 flex-1 ${
+          cover ? 'md:flex md:items-center md:gap-6' : ''
+        }`}
+      >
+        {cover && (
+          <LazyImage
+            src={cover}
+            alt={`${post?.title || '文章'} 封面`}
+            className='mb-4 h-56 w-full rounded-md object-cover sm:h-64 md:mb-0 md:h-48 md:w-[35%] md:max-w-[360px] md:min-w-[260px]'
+          />
+        )}
+        <div className={`min-w-0 flex-1 ${cover ? 'md:py-4 md:pr-3' : ''}`}>
+          <div className='flex items-baseline justify-between gap-4'>
+            <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
+              <span className='opc-muted text-xs tabular-nums'>
+                {post?.publishDay || post?.lastEditedDay || '长期记录'}
+              </span>
+              <h3
+                className={`font-semibold ${
+                  cover ? 'text-lg md:text-xl' : 'text-base'
+                }`}
+              >
+                {post?.title}
+              </h3>
+            </div>
+            {cover && (
+              <span
+                aria-hidden='true'
+                className='opc-record-arrow opc-muted shrink-0 text-lg transition'
+              >
+                ↗
+              </span>
+            )}
+          </div>
+          {post?.summary && (
+            <p
+              className={`opc-muted mt-2 line-clamp-2 text-sm leading-6 ${
+                cover ? 'max-w-2xl' : ''
               }`}
             >
-              {post?.title}
-            </h3>
-          </div>
-          {cover && (
-            <span
-              aria-hidden='true'
-              className='opc-record-arrow opc-muted shrink-0 text-lg transition'
-            >
-              ↗
-            </span>
+              {post.summary}
+            </p>
           )}
         </div>
-        {post?.summary && (
-          <p
-            className={`opc-muted mt-2 line-clamp-2 text-sm leading-6 ${
-              cover ? 'max-w-2xl' : ''
-            }`}
+      </SmartLink>
+      {workLink && (
+        <div className={`shrink-0 ${cover ? 'md:pl-2' : 'mt-3'}`}>
+          <a
+            href={workLink}
+            target='_blank'
+            rel='noreferrer'
+            className='opc-action opc-secondary-action inline-flex min-h-[40px] items-center justify-center gap-2 px-4 text-sm font-semibold'
           >
-            {post.summary}
-          </p>
-        )}
-      </div>
-    </SmartLink>
+            开始体验 <span aria-hidden='true'>↗</span>
+          </a>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -437,23 +467,53 @@ const WorksPanel = ({ works }) => (
   </section>
 )
 
+const QrModal = ({ label, qr, onClose }) => {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (ref.current && !ref.current.open) ref.current.showModal()
+  }, [])
+  return createPortal(
+    <dialog
+      ref={ref}
+      className='opc-qr-dialog'
+      aria-label={label}
+      onClose={onClose}
+      onClick={event => {
+        if (event.target === event.currentTarget) event.currentTarget.close()
+      }}
+    >
+      <div className='opc-qr-dialog-inner'>
+        <div className='opc-qr-dialog-head'>
+          <strong>{label}</strong>
+          <button
+            type='button'
+            onClick={e => e.currentTarget.closest('dialog')?.close()}
+          >
+            关闭 ×
+          </button>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qr} alt={label} />
+        <p>长按图片保存或识别二维码</p>
+      </div>
+    </dialog>,
+    document.body
+  )
+}
+
 const SocialPanel = () => {
+  const [qrOpen, setQrOpen] = useState(null)
   const email = decryptEmail(siteConfig('CONTACT_EMAIL') || '')
-  const qrItems = [
-    {
-      label: '微信公众号',
-      qr: '/brand/wechat.jpg',
-      note: siteConfig('CONTACT_WEHCHAT_PUBLIC')
-    },
-    { label: '微信视频号', qr: '/brand/channels.jpeg' }
-  ]
-  const linkItems = [
+  const items = [
+    { label: '微信公众号', qr: '/brand/wechat.jpg' },
+    { label: '微信视频号', qr: '/brand/channels.jpeg' },
     { label: '小红书', href: siteConfig('CONTACT_XIAOHONGSHU') },
     { label: '抖音', href: siteConfig('CONTACT_DOUYIN') },
     { label: 'Facebook', href: siteConfig('CONTACT_FACEBOOK') },
     { label: 'Instagram', href: siteConfig('CONTACT_INSTAGRAM') },
     { label: '邮箱', href: email ? `mailto:${email}` : '' }
-  ].filter(item => item.href)
+  ].filter(item => item.qr || item.href)
+  const activeQr = items.find(item => item.label === qrOpen)
 
   return (
     <section id='social' className='opc-block'>
@@ -463,29 +523,28 @@ const SocialPanel = () => {
         description='在下面这些地方，可以找到我。'
       />
       <div className='opc-social'>
-        {qrItems.map(item => (
-          <div key={item.label} className='opc-social-item'>
-            <div className='opc-social-qr'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.qr} alt={item.label} loading='lazy' />
-            </div>
-            <div className='opc-social-label'>{item.label}</div>
-            {item.note && (
-              <div className='opc-muted text-xs'>{item.note}</div>
-            )}
-          </div>
-        ))}
-        {linkItems.map(item => (
-          <a
-            key={item.label}
-            href={item.href}
-            target='_blank'
-            rel='noreferrer'
-            className='opc-social-link'
-          >
-            {item.label}
-          </a>
-        ))}
+        {items.map(item =>
+          item.qr ? (
+            <button
+              key={item.label}
+              type='button'
+              className='opc-social-link'
+              onClick={() => setQrOpen(item.label)}
+            >
+              {item.label}
+            </button>
+          ) : (
+            <a
+              key={item.label}
+              href={item.href}
+              target='_blank'
+              rel='noreferrer'
+              className='opc-social-link'
+            >
+              {item.label}
+            </a>
+          )
+        )}
       </div>
       <div className='mt-6 flex justify-center'>
         <PosterShare
@@ -496,6 +555,13 @@ const SocialPanel = () => {
           label='分享本站'
         />
       </div>
+      {activeQr && (
+        <QrModal
+          label={activeQr.label}
+          qr={activeQr.qr}
+          onClose={() => setQrOpen(null)}
+        />
+      )}
     </section>
   )
 }
@@ -796,9 +862,9 @@ const Style = () => (
     }
 
     #theme-opc .opc-ticket-cover {
-      aspect-ratio: 16 / 7;
+      aspect-ratio: 3 / 4;
       /* 单列布局下封面不能随宽度无限长高，否则会盖过文字 */
-      max-height: 14rem;
+      max-height: 24rem;
       background: color-mix(
         in srgb,
         var(--opc-console-border) 40%,
@@ -1120,7 +1186,10 @@ const Style = () => (
       border-radius: 0.5rem;
       font-size: 0.85rem;
       font-weight: 600;
+      font-family: inherit;
       color: var(--opc-console-text);
+      background: transparent;
+      cursor: pointer;
       transition:
         border-color 0.18s ease,
         color 0.18s ease;
@@ -1129,6 +1198,64 @@ const Style = () => (
     #theme-opc .opc-social-link:hover {
       border-color: var(--opc-console-primary);
       color: var(--opc-console-primary);
+    }
+
+    /* 二维码弹窗 */
+    #theme-opc .opc-qr-dialog {
+      color: #252820;
+      background: #f8f4e9;
+      margin: auto;
+      width: min(90vw, 320px);
+      max-height: 90vh;
+      border: 0;
+      padding: 0;
+      border-radius: 0.75rem;
+      overscroll-behavior: contain;
+    }
+
+    #theme-opc .opc-qr-dialog::backdrop {
+      background: #171a16a8;
+    }
+
+    #theme-opc .opc-qr-dialog-inner {
+      padding: 18px 20px 22px;
+      text-align: center;
+    }
+
+    #theme-opc .opc-qr-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid #b9af99;
+      padding-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    #theme-opc .opc-qr-dialog-head button {
+      border: 0;
+      background: transparent;
+      color: #982f18;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    #theme-opc .opc-qr-dialog img {
+      width: min(100%, 260px);
+      height: auto;
+      margin: 16px auto 8px;
+      display: block;
+      -webkit-touch-callout: default;
+      touch-action: auto;
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+
+    #theme-opc .opc-qr-dialog p {
+      color: #665f50;
+      font-size: 0.85rem;
+      margin: 0;
     }
 
     /* 文章页 */
@@ -1192,13 +1319,8 @@ const LayoutBase = ({ children }) => (
 )
 
 const LayoutIndex = props => {
-  const siteIcon =
-    props?.siteInfo?.icon ||
-    siteConfig('AVATAR', '/avatar.svg', props?.NOTION_CONFIG) ||
-    '/avatar.svg'
-  const siteCover =
-    props?.siteInfo?.pageCover ||
-    siteConfig('HOME_BANNER_IMAGE', '', props?.NOTION_CONFIG)
+  const siteIcon = '/brand/avatar-square.png'
+  const siteCover = '/brand/london-street.jpeg'
   const posts = props?.posts || []
 
   return (
@@ -1238,7 +1360,6 @@ const LayoutSlug = props => {
           <>
             <NotionPage {...props} />
             <div className='flex flex-wrap items-center justify-between gap-3'>
-              <ShareBar post={post} />
               <PosterShare card={articleCard(post)} label='分享' />
             </div>
             <Comment frontMatter={post} />

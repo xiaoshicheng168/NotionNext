@@ -966,6 +966,12 @@ code[class*='language-'] {
   border-radius: 1px;
 }
 
+/* 无显式 block_height 的 iframe 嵌入：自适应到接近 88vh，避免 min-height:88vh 的互动（如 games-external/ruler.html）内部滚动 */
+.notion-embed-auto {
+  height: 88vh;
+  min-height: 480px;
+}
+
 .notion-image {
   display: block;
   width: 100%;

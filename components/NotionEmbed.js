@@ -128,7 +128,7 @@ export const normalizeHtmlArtifactHeight = value => {
 const getConfiguredHeight = (block, isHtmlArtifact) => {
   const height = Number(block?.format?.block_height)
   if (Number.isFinite(height) && height > 0) return height
-  return isHtmlArtifact ? 640 : 480
+  return isHtmlArtifact ? 640 : null
 }
 
 const NotionEmbed = ({ block }) => {
@@ -205,7 +205,13 @@ const NotionEmbed = ({ block }) => {
 
   return (
     <figure className='notion-asset-wrapper notion-asset-wrapper-embed'>
-      <div style={{ height, position: 'relative' }}>
+      <div
+        className={height == null ? 'notion-embed-auto' : undefined}
+        style={{
+          height: height == null ? undefined : height,
+          position: 'relative'
+        }}
+      >
         <iframe
           ref={iframeRef}
           className='notion-asset-object-fit'
