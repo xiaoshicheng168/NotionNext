@@ -38,14 +38,19 @@ export function articleCard(post) {
   }
 }
 
-/** 站点品牌卡（首页分享按钮用） */
-export function brandCard({ title, cover }) {
+/** 站点品牌卡（首页分享按钮用）；双模板：温暖漫画版（默认）/ 英伦商务版 */
+export function brandCard({ title, cover } = {}) {
   return {
     type: 'brand',
     title: title || BRAND.siteName,
-    category: '个人书房',
     path: '/',
-    summary: BRAND.summary,
-    cover: cover || '/brand/portrait.jpg'
+    cover: cover || '/brand/avatar.png',
+    realName: BRAND.realName,
+    nickname: BRAND.creatorNickname,
+    positioning: '医药大健康 · 企业 AI 赋能',
+    region: '佛山 · 广州 · 粤港澳大湾区',
+    site: 'xiaoshicheng.cn',
+    businessPhoto: '/brand/london-street.jpeg',
+    slogan: ['读一点世界，', '玩一点创意，', '做一点改变。']
   }
 }

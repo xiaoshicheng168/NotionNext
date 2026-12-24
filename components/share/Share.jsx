@@ -5,13 +5,14 @@ import styles from './share.module.css'
 
 // 每个卡片只保留一份内存缓存；不持久化内容或生成的图片
 let recent
-async function picture(card, kind) {
-  const key = JSON.stringify(card)
+async function picture(card, kind, template) {
+  const key = JSON.stringify(card) + '|' + kind + '|' + (template || '')
   if (!recent || recent.key !== key) recent = { key, pictures: {} }
   const cache = recent.pictures
   if (cache[kind]) return cache[kind]
   const { codeImage, posterImage } = await import('./render')
-  const data = kind === 'code' ? codeImage(card) : await posterImage(card)
+  const data =
+    kind === 'code' ? codeImage(card) : await posterImage(card, template)
   cache[kind] = data
   return data
 }
@@ -35,20 +36,31 @@ function nativeFile(image, name) {
 
 function Panel({ card, onClose }) {
   const [kind, setKind] = useState('code')
+  const [template, setTemplate] = useState('cartoon')
   const [file, setFile] = useState()
   const [image, setImage] = useState('')
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const address = useRef(null)
   const url = publicUrl(card)
-  const label = kind === 'code' ? '二维码' : '分享海报'
-  function filename(format) {
-    return (
-      card.title.slice(0, 64).replace(/[\\/:*?"<>|]/g, '-') +
-      '-' +
-      (format === 'code' ? '二维码' : '分享海报') +
-      '.png'
-    )
+  const isBrand = card.type === 'brand'
+  const label =
+    kind === 'code'
+      ? '二维码'
+      : isBrand
+        ? template === 'business'
+          ? '英伦商务版海报'
+          : '温暖漫画版海报'
+        : '分享海报'
+  function filename(format, tpl) {
+    const base = card.title.slice(0, 64).replace(/[\\/:*?"<>|]/g, '-')
+    if (format === 'code') return base + '-二维码.png'
+    const tplLabel = isBrand
+      ? tpl === 'business'
+        ? '-英伦商务版'
+        : '-温暖漫画版'
+      : ''
+    return base + '-分享海报' + tplLabel + '.png'
   }
   async function send() {
     if (!file) return
@@ -70,16 +82,18 @@ function Panel({ card, onClose }) {
       setStatus('请长按或手动复制已选中的链接')
     }
   }
-  async function generate(next) {
+  async function generate(next, tpl) {
+    const targetTemplate = tpl ?? template
     setBusy(true)
     setKind(next)
+    setTemplate(targetTemplate)
     setImage('')
     setFile(undefined)
     setStatus('')
     try {
-      const data = await picture(card, next)
+      const data = await picture(card, next, targetTemplate)
       setImage(data)
-      setFile(nativeFile(data, filename(next)))
+      setFile(nativeFile(data, filename(next, targetTemplate)))
     } catch {
       setStatus('图片生成失败，可重试或直接复制链接。')
     } finally {
@@ -127,23 +141,46 @@ function Panel({ card, onClose }) {
           <button
             disabled={busy}
             aria-pressed={!!image && kind === 'poster'}
-            onClick={() => generate('poster')}
+            onClick={() => generate('poster', template)}
           >
             生成分享海报
           </button>
         </div>
+        {isBrand && kind === 'poster' && (
+          <div className={styles.templates} role='group' aria-label='海报风格'>
+            <span>海报风格</span>
+            <button
+              disabled={busy}
+              aria-pressed={template === 'cartoon'}
+              onClick={() => generate('poster', 'cartoon')}
+            >
+              温暖漫画版
+            </button>
+            <button
+              disabled={busy}
+              aria-pressed={template === 'business'}
+              onClick={() => generate('poster', 'business')}
+            >
+              英伦商务版
+            </button>
+          </div>
+        )}
         <p role='status'>{busy ? '正在本机生成…' : status}</p>
         {image && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              key={kind}
+              key={kind + (template || '')}
               className={kind === 'code' ? styles.code : styles.poster}
               src={image}
               alt={card.title + ' · ' + label}
             />
             <div className={styles.imageActions}>
-              <a className={styles.save} href={image} download={filename(kind)}>
+              <a
+                className={styles.save}
+                href={image}
+                download={filename(kind, template)}
+              >
                 保存图片
               </a>
               {file && <button onClick={send}>系统分享</button>}

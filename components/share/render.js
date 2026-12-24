@@ -1,13 +1,18 @@
 import qrcode from 'qrcode-generator'
 import { publicUrl, BRAND } from './cards'
 
+// 配色与字体
 const ink = '#252820'
 const paper = '#f8f4e9'
 const red = '#9e2f17'
-const song = '"Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif'
-const kai = '"Kaiti SC", STKaiti, KaiTi, ' + song
+const siteHost = 'xiaoshicheng.cn'
+const serif = '"Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif'
+const kai = '"Kaiti SC", STKaiti, KaiTi, ' + serif
+const sans =
+  '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif'
+
+// 文章/创意/实践卡的表头文案（品牌卡不再走这里）
 const captions = {
-  brand: ['心', '个人书房', '扫码走进书房'],
   article: ['读', '文章思想卡', '扫码阅读全文'],
   creative: ['玩', '创意作品卡', '扫码体验作品'],
   practice: ['做', '实践产品卡', '扫码试一试']
@@ -22,7 +27,7 @@ function canvas(w, h) {
   return ctx
 }
 
-function drawCode(ctx, card, x, y, size) {
+function drawCode(ctx, card, x, y, size, color = red, bg = '#fff') {
   const qr = qrcode(0, 'Q')
   qr.addData(publicUrl(card), 'Byte')
   qr.make()
@@ -31,14 +36,14 @@ function drawCode(ctx, card, x, y, size) {
   const unit = Math.floor((size - 32) / (n + 8))
   const offset = Math.floor((size - unit * n) / 2)
   if (unit < 1) throw new Error('URL too long')
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = bg
   ctx.fillRect(x, y, size, size)
-  ctx.strokeStyle = red
+  ctx.strokeStyle = color
   for (const inset of [2, 10]) {
     ctx.lineWidth = inset === 2 ? 4 : 1
     ctx.strokeRect(x + inset, y + inset, size - 2 * inset, size - 2 * inset)
   }
-  ctx.fillStyle = red
+  ctx.fillStyle = color
   for (let row = 0; row < n; row++) {
     for (let col = 0; col < n; col++) {
       if (qr.isDark(row, col)) {
@@ -103,42 +108,151 @@ function balanced(ctx, value, width) {
   return best
 }
 
-// 封面：支持完整 URL（Notion 封面）与本地 /brand 素材；CORS 失败则返回 false 走纯文字排版
-async function paintCover(ctx, src, brand) {
-  if (!src) return false
+async function loadImage(src) {
+  if (!src) return null
   const img = new Image()
   img.crossOrigin = 'anonymous'
   img.src = src
   try {
     await img.decode()
   } catch {
-    return false
+    return null
   }
-  const [x, y, w, h] = brand ? [555, 236, 445, 677] : [80, 190, 920, 365]
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  return img
+}
+
+// 把图片绘制进指定矩形；mode='cover'（铺满裁切）或 'contain'（完整不裁切），alignX/Y 控制裁切/居中位置
+function paintImage(ctx, img, x, y, w, h, mode = 'cover', alignX = 0.5, alignY = 0.5) {
+  if (!img) return false
+  const iw = img.naturalWidth
+  const ih = img.naturalHeight
+  if (!iw || !ih) return false
+  const scale = mode === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih)
+  const dw = iw * scale
+  const dh = ih * scale
+  const dx = x + (w - dw) * alignX
+  const dy = y + (h - dh) * alignY
   ctx.save()
   ctx.beginPath()
-  if (brand) {
-    ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 2 * Math.PI)
-    ctx.lineTo(x + w, y + h)
-    ctx.lineTo(x, y + h)
-    ctx.closePath()
-    ctx.strokeStyle = '#b69064'
-    ctx.lineWidth = 8
-    ctx.stroke()
-  } else {
-    ctx.rect(x, y, w, h)
-  }
+  ctx.rect(x, y, w, h)
   ctx.clip()
-  const iw = img.naturalWidth * scale
-  const ih = img.naturalHeight * scale
-  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) * 0.38, iw, ih)
+  ctx.drawImage(img, dx, dy, dw, dh)
   ctx.restore()
   return true
 }
 
-export async function posterImage(card) {
-  const ctx = canvas(1080, 1440)
+// ---------- 品牌卡 · 温暖漫画版 ----------
+async function posterCartoon(ctx, card) {
+  const accent = '#b5442a'
+  const dark = '#2a2520'
+  const muted = '#7c7264'
+  const slogan = card.slogan || ['读一点世界，', '玩一点创意，', '做一点改变。']
+
+  // 温暖米白杂志封面背景（非仿古）
+  ctx.fillStyle = '#faf4e8'
+  ctx.fillRect(0, 0, 1080, 1440)
+
+  // 顶部品牌标（左）+ 标签（右）
+  ctx.fillStyle = accent
+  ctx.fillRect(80, 82, 12, 52)
+  ctx.fillStyle = dark
+  ctx.font = 'bold 44px ' + kai
+  ctx.fillText(BRAND.siteName, 110, 120)
+  ctx.textAlign = 'right'
+  ctx.fillStyle = muted
+  ctx.font = '26px ' + kai
+  ctx.fillText('分享我的主页', 1000, 114)
+  ctx.textAlign = 'left'
+
+  // 漫画原图：上图，完整不裁切不拉伸（contain 居中）
+  const avatar = await loadImage(card.cover)
+  if (avatar) paintImage(ctx, avatar, 320, 158, 440, 640, 'contain', 0.5, 0.5)
+
+  // 头像下方小装饰点
+  ctx.fillStyle = accent
+  ctx.beginPath()
+  ctx.arc(540, 836, 8, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 主张三行（居中）
+  ctx.textAlign = 'center'
+  slogan.forEach((line, i) => {
+    ctx.fillStyle = i === slogan.length - 1 ? accent : dark
+    ctx.font = 'bold 76px ' + serif
+    ctx.fillText(line, 540, 920 + i * 104)
+  })
+  ctx.textAlign = 'left'
+
+  // 分隔线
+  ctx.fillStyle = '#ddcfb6'
+  ctx.fillRect(120, 1158, 840, 1.5)
+
+  // 底部信息（左）+ 二维码（右）
+  ctx.fillStyle = dark
+  ctx.font = 'bold 44px ' + kai
+  ctx.fillText(card.realName + ' · ' + card.nickname, 120, 1236)
+  ctx.fillStyle = muted
+  ctx.font = '30px ' + serif
+  ctx.fillText(card.positioning, 120, 1296)
+  ctx.fillText(card.region, 120, 1346)
+  ctx.fillStyle = accent
+  ctx.font = 'italic 28px Georgia'
+  ctx.fillText(card.site || siteHost, 120, 1402)
+  drawCode(ctx, card, 720, 1176, 240, accent, '#fff')
+}
+
+// ---------- 品牌卡 · 英伦商务版 ----------
+async function posterBusiness(ctx, card) {
+  const bg = '#f2f4f6'
+  const dark = '#14171b'
+  const accent = '#2f6f8f'
+  const muted = '#69747d'
+  const slogan = card.slogan || ['读一点世界，', '玩一点创意，', '做一点改变。']
+
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 1080, 1440)
+
+  // 左侧照片列（london-street，铺满裁切，不拉伸）
+  const photo = await loadImage(card.businessPhoto || card.cover)
+  if (photo) paintImage(ctx, photo, 0, 0, 460, 1440, 'cover', 0.5, 0.45)
+
+  // 右侧文字区（现代无衬线）
+  const rx = 520
+  ctx.fillStyle = accent
+  ctx.font = '600 27px ' + sans
+  ctx.fillText('PROFILE · ' + BRAND.siteName, rx, 140)
+
+  ctx.fillStyle = dark
+  ctx.font = 'bold 86px ' + sans
+  ctx.fillText(card.realName, rx, 280)
+  ctx.fillStyle = muted
+  ctx.font = '34px ' + sans
+  ctx.fillText(card.nickname, rx, 340)
+
+  ctx.fillStyle = accent
+  ctx.fillRect(rx, 392, 68, 4)
+
+  ctx.fillStyle = dark
+  ctx.font = '600 46px ' + sans
+  ctx.fillText(card.positioning, rx, 476)
+  ctx.fillStyle = muted
+  ctx.font = '31px ' + sans
+  ctx.fillText(card.region, rx, 536)
+
+  slogan.forEach((line, i) => {
+    ctx.fillStyle = muted
+    ctx.font = '29px ' + sans
+    ctx.fillText(line, rx, 634 + i * 52)
+  })
+
+  ctx.fillStyle = dark
+  ctx.font = '600 30px ' + sans
+  ctx.fillText(card.site || siteHost, rx, 1330)
+  drawCode(ctx, card, 740, 1180, 210, dark, '#fff')
+}
+
+// ---------- 文章/创意/实践卡（保持现有排版） ----------
+async function posterArticle(ctx, card) {
   const [mark, kind, action] = captions[card.type] || captions.article
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, 1080, 1440)
@@ -175,72 +289,77 @@ export async function posterImage(card) {
   text(card.category + '　·　' + kind, 1000, 113, '30px ' + kai, red, 540)
   ctx.textAlign = 'left'
   rule(157)
-  const brand = card.type === 'brand'
-  const covered = card.cover && (await paintCover(ctx, card.cover, brand))
-  if (brand) {
-    text('你好，我是' + BRAND.realName + '。', 80, 320, '41px ' + kai)
-    ;['读一点世界，', '玩一点创意，', '做一点改变。'].forEach((line, i) => {
-      const y = 505 + 122 * i
-      text(line[0], 80, y, 'bold 77px ' + song, red)
-      text(line.slice(1), 158, y, 'bold 77px ' + song)
-    })
-  } else {
-    const top = covered ? 590 : 224
-    let size = 88
-    let titles = []
-    let body = []
-    for (; size >= 48; size -= 4) {
-      ctx.font = 'bold ' + size + 'px ' + song
-      titles = balanced(ctx, card.title, 845)
-      if (
-        titles.length > 1 &&
-        card.breakAfter &&
-        card.title.includes(card.breakAfter)
-      ) {
-        const i = card.title.indexOf(card.breakAfter) + card.breakAfter.length
-        const split = [card.title.slice(0, i), card.title.slice(i)]
-        if (split.every(line => line && ctx.measureText(line).width <= 900)) {
-          titles = split
-        }
+
+  const coverImg = await loadImage(card.cover)
+  const covered =
+    card.cover && (await paintImage(ctx, coverImg, 80, 190, 920, 365, 'cover', 0.5, 0.38))
+
+  const top = covered ? 590 : 224
+  let size = 88
+  let titles = []
+  let body = []
+  for (; size >= 48; size -= 4) {
+    ctx.font = 'bold ' + size + 'px ' + serif
+    titles = balanced(ctx, card.title, 845)
+    if (
+      titles.length > 1 &&
+      card.breakAfter &&
+      card.title.includes(card.breakAfter)
+    ) {
+      const i = card.title.indexOf(card.breakAfter) + card.breakAfter.length
+      const split = [card.title.slice(0, i), card.title.slice(i)]
+      if (split.every(line => line && ctx.measureText(line).width <= 900)) {
+        titles = split
       }
-      ctx.font = '42px ' + song
-      body = balanced(ctx, card.summary, 864)
-      if (titles.length * size * 1.27 + body.length * 62 + 36 <= 1040 - top) break
     }
-    size = Math.max(size, 48)
-    const titleLimit = Math.max(
-      1,
-      Math.floor((1040 - top - 160) / (size * 1.27))
-    )
-    const shown = titles.slice(0, titleLimit)
-    if (titles.length > shown.length) shown[shown.length - 1] += '…'
-    const count = Math.max(
-      1,
-      Math.floor((1040 - top - shown.length * size * 1.27 - 36) / 62)
-    )
-    const lines = body.slice(0, count)
-    if (body.length > count) lines[count - 1] += '…'
-    let y =
-      top +
-      Math.max(
-        0,
-        (1040 - top - shown.length * size * 1.27 - lines.length * 62 - 36) / 2
-      )
-    shown.forEach((s, i) => {
-      text(s, 82, y + size, 'bold ' + size + 'px ' + song, i === 1 ? red : ink, 912)
-      y += size * 1.27
-    })
-    y += 36
-    lines.forEach(s => {
-      text(s, 84, y + 42, '42px ' + song, '#4f5146', 902)
-      y += 62
-    })
+    ctx.font = '42px ' + serif
+    body = balanced(ctx, card.summary, 864)
+    if (titles.length * size * 1.27 + body.length * 62 + 36 <= 1040 - top) break
   }
+  size = Math.max(size, 48)
+  const titleLimit = Math.max(1, Math.floor((1040 - top - 160) / (size * 1.27)))
+  const shown = titles.slice(0, titleLimit)
+  if (titles.length > shown.length) shown[shown.length - 1] += '…'
+  const count = Math.max(
+    1,
+    Math.floor((1040 - top - shown.length * size * 1.27 - 36) / 62)
+  )
+  const lines = body.slice(0, count)
+  if (body.length > count) lines[count - 1] += '…'
+  let y =
+    top +
+    Math.max(
+      0,
+      (1040 - top - shown.length * size * 1.27 - lines.length * 62 - 36) / 2
+    )
+  shown.forEach((s, i) => {
+    text(s, 82, y + size, 'bold ' + size + 'px ' + serif, i === 1 ? red : ink, 912)
+    y += size * 1.27
+  })
+  y += 36
+  lines.forEach(s => {
+    text(s, 84, y + 42, '42px ' + serif, '#4f5146', 902)
+    y += 62
+  })
+
   rule(1060)
   text(BRAND.creatorNickname, 80, 1163, 'bold 46px ' + kai)
   if (card.date) text(card.date, 273, 1160, 'italic 28px Georgia', '#645d50')
   text(action, 80, 1266, '37px ' + kai, red)
-  text('xiaoshicheng.cn', 80, 1347, 'italic 33px Georgia', '#605b4d')
-  drawCode(ctx, card, 700, 1096, 300)
+  text(siteHost, 80, 1347, 'italic 33px Georgia', '#605b4d')
+  drawCode(ctx, card, 700, 1096, 300, red, '#fff')
+}
+
+export async function posterImage(card, template = 'cartoon') {
+  const ctx = canvas(1080, 1440)
+  if (card.type === 'brand') {
+    if (template === 'business') {
+      await posterBusiness(ctx, card)
+    } else {
+      await posterCartoon(ctx, card)
+    }
+  } else {
+    await posterArticle(ctx, card)
+  }
   return ctx.canvas.toDataURL('image/png')
 }

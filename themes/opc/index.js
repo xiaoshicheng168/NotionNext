@@ -553,10 +553,7 @@ const SocialPanel = () => {
       </div>
       <div className='mt-6 flex justify-center'>
         <PosterShare
-          card={brandCard({
-            title: siteName(),
-            cover: '/brand/portrait.jpg'
-          })}
+          card={brandCard({ title: siteName() })}
           label='分享本站'
         />
       </div>
