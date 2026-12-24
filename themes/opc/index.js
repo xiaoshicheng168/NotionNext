@@ -306,27 +306,30 @@ const DirectionsPanel = () => {
   )
 }
 
-const MethodPanel = () => (
-  <section className='opc-block'>
-    <SectionHead
-      index='02 / 实验室'
-      title={c('OPC_METHOD_TITLE')}
-      description={c('OPC_METHOD_DESCRIPTION')}
-    />
-    <div className='opc-method-grid'>
-      {['一轮一任务', '文档先交接', '产物可验收', '失败可返工'].map(
-        (item, index) => (
-          <div key={item} className='opc-method-card'>
+const MethodPanel = () => {
+  const items = list('OPC_METHOD_ITEMS').map(parseDirection)
+
+  return (
+    <section className='opc-block'>
+      <SectionHead
+        index='02 / 实验室'
+        title={c('OPC_METHOD_TITLE')}
+        description={c('OPC_METHOD_DESCRIPTION')}
+      />
+      <div className='opc-method-grid'>
+        {items.map((item, index) => (
+          <div key={item.name} className='opc-method-card'>
             <span className='opc-rail-step'>
               {String(index + 1).padStart(2, '0')}
             </span>
-            <div className='mt-4 text-sm font-semibold'>{item}</div>
+            <div className='mt-4 text-sm font-semibold'>{item.name}</div>
+            <p className='opc-muted mt-2 text-xs leading-5'>{item.detail}</p>
           </div>
-        )
-      )}
-    </div>
-  </section>
-)
+        ))}
+      </div>
+    </section>
+  )
+}
 
 const PostCard = ({ post }) => {
   const cover = post?.pageCoverThumbnail || post?.pageCover

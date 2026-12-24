@@ -9,7 +9,7 @@ const CONFIG = {
   OPC_PRIMARY_URL: '#directions', // 主按钮链接
   OPC_SECONDARY_TEXT: '看我的作品', // 副按钮文字
   OPC_SECONDARY_URL: '#works', // 副按钮链接
-  OPC_STATUS_TEXT: '持续公开构建', // 顶栏状态标签
+  OPC_STATUS_TEXT: '长期经营 · 自然生长', // 顶栏状态标签
   OPC_CARD_TITLE: '关于我', // 关于我-标题
   OPC_CARD_DESCRIPTION:
     '深耕医药与商业，热爱表达与思考。', // 关于我-描述
@@ -21,6 +21,8 @@ const CONFIG = {
   OPC_METHOD_TITLE: '探索实验室', // 方法段标题
   OPC_METHOD_DESCRIPTION:
     '在真实工作里做实验：把想法变成可玩、可看、可用的东西。', // 方法段说明
+  OPC_METHOD_ITEMS:
+    '真实业务|从真问题出发，不造需求,最小闭环|一条样本先跑通，再扩展,复用优先|能配置不改代码，能复用不新建,证据验收|看产物与证据，不听自述', // 方法卡列表；格式「名称|说明」
   OPC_RECORDS_TITLE: '长期记录', // 记录段标题
   OPC_RECORDS_DESCRIPTION:
     'AI、产品、写作和一人公司实验的公开记录，按时间累积。', // 记录段说明
