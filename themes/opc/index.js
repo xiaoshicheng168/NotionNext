@@ -10,6 +10,13 @@ import { themeConsoleStyle } from '@/lib/themeConsoleStyle'
 import { useRouter } from 'next/router'
 import { Moon, Sun } from '@/components/HeroIcons'
 import CONFIG from './config'
+import dynamic from 'next/dynamic'
+import { decryptEmail } from '@/lib/plugins/mailEncrypt'
+import { articleCard, brandCard } from '@/components/share/cards'
+
+const PosterShare = dynamic(() => import('@/components/share/Share'), {
+  ssr: false
+})
 
 const c = key => siteConfig(key, CONFIG[key], CONFIG)
 const list = key =>
@@ -24,7 +31,7 @@ const pageTitle = () =>
 
 const isExternal = href => typeof href === 'string' && /^https?:\/\//.test(href)
 
-/** 阶段定义：pipeline 轨与方法说明共用，避免重复叙述 */
+/** 保留为未来素材（原流水线方向定义），当前首页不再渲染 */
 const PIPELINE = [
   {
     step: '01',
@@ -52,38 +59,10 @@ const PIPELINE = [
   }
 ]
 
-/** 业务方向：阶段决定点的填充方式，不用额外装饰色 */
-const DIRECTION_STAGES = {
-  游戏: 'running',
-  小说: 'running',
-  短剧: 'review',
-  工具产品: 'done',
-  流量媒体: 'running',
-  AI企业工作流: 'running'
-}
-
-const DIRECTION_DETAILS = {
-  游戏: '玩法原型 · 实验中',
-  小说: '世界观与连载 · 持续记录',
-  短剧: '脚本与分镜 · 原型中',
-  工具产品: '独立产品 · 打磨中',
-  流量媒体: '获客渠道 · 自动搭建',
-  AI企业工作流: '组织协作 · 自动运行'
-}
-
+/** 六大方向：直接读 OPC_NOW_ITEMS 的「名称|说明」，不做阶段模板映射 */
 const parseDirection = value => {
-  const [name, requestedStage, ...details] = value
-    .split('|')
-    .map(part => part.trim())
-  const stage = ['ready', 'running', 'review', 'done'].includes(requestedStage)
-    ? requestedStage
-    : DIRECTION_STAGES[name] || 'ready'
-
-  return {
-    name,
-    stage,
-    detail: details.join('|') || DIRECTION_DETAILS[name] || '持续实验和迭代'
-  }
+  const [name, ...details] = value.split('|').map(part => part.trim())
+  return { name, detail: details.join('|') || '持续实验和迭代' }
 }
 
 const getPostHref = post => post?.href || (post?.slug ? `/${post.slug}` : '#')
@@ -163,7 +142,8 @@ const SiteHeader = () => {
       <div className='mx-auto flex max-w-[80rem] items-center gap-4 px-5 py-4 md:px-8'>
         <SmartLink href='/' className='opc-brand'>
           <span className='opc-brand-mark' aria-hidden='true'>
-            T
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src='/brand/portrait.jpg' alt={siteName()} />
           </span>
           <span className='whitespace-nowrap text-sm font-semibold tracking-[0.12em]'>
             {siteName()}
@@ -172,9 +152,10 @@ const SiteHeader = () => {
 
         <nav className='ml-2 hidden items-center gap-5 text-sm md:flex'>
           {[
-            ['pipeline', '流水线'],
-            ['directions', '方向'],
-            ['records', '记录']
+            ['about', '关于'],
+            ['directions', '探索'],
+            ['works', '作品'],
+            ['records', '手记']
           ].map(([id, label]) => (
             <a
               key={id}
@@ -231,17 +212,16 @@ const SiteAvatar = ({ icon, title }) => {
   )
 }
 
-const TaskTicket = ({ icon, cover, title }) => (
+const AboutCard = ({ icon, cover, title }) => (
   <aside className='opc-ticket'>
     <div className='opc-ticket-top'>
-      <div className='opc-ticket-tab'>本轮任务单</div>
-      <StageTag stage='running'>running</StageTag>
+      <div className='opc-ticket-tab'>{c('OPC_CARD_TITLE')}</div>
     </div>
 
     <div className='flex items-center gap-3 border-b px-5 py-4'>
       <SiteAvatar icon={icon} title={title} />
       <div className='min-w-0'>
-        <div className='opc-muted text-xs'>执行主体</div>
+        <div className='opc-muted text-xs'>{c('OPC_KICKER')}</div>
         <div className='mt-0.5 truncate text-sm font-semibold'>
           {siteName()}
         </div>
@@ -262,37 +242,15 @@ const TaskTicket = ({ icon, cover, title }) => (
 
     <dl className='opc-ticket-rows'>
       <div>
-        <dt>目标</dt>
-        <dd>{c('OPC_CARD_TITLE')}</dd>
+        <dt>简介</dt>
+        <dd>{c('OPC_CARD_DESCRIPTION')}</dd>
       </div>
       <div>
-        <dt>口径</dt>
-        <dd className='opc-muted'>{c('OPC_CARD_DESCRIPTION')}</dd>
-      </div>
-      <div>
-        <dt>验收</dt>
+        <dt>方向</dt>
         <dd className='opc-muted'>{c('OPC_NOW_DESCRIPTION')}</dd>
       </div>
     </dl>
   </aside>
-)
-
-const PipelineRail = () => (
-  <div className='opc-rail'>
-    {PIPELINE.map((item, index) => (
-      <div key={item.step} className='opc-rail-item'>
-        <div className='opc-rail-head'>
-          <span className='opc-rail-step'>{item.step}</span>
-          <StageTag stage={item.meta}>{item.meta}</StageTag>
-        </div>
-        <div className='mt-3 text-sm font-semibold'>{item.name}</div>
-        <p className='opc-muted mt-2 text-sm leading-6'>{item.detail}</p>
-        {index < PIPELINE.length - 1 && (
-          <span className='opc-rail-link' aria-hidden='true' />
-        )}
-      </div>
-    ))}
-  </div>
 )
 
 const HeroSection = ({ siteIcon, siteCover }) => (
@@ -316,11 +274,7 @@ const HeroSection = ({ siteIcon, siteCover }) => (
           </div>
         </div>
 
-        <TaskTicket icon={siteIcon} cover={siteCover} title={pageTitle()} />
-      </div>
-
-      <div id='pipeline' className='opc-hero-rail'>
-        <PipelineRail />
+        <AboutCard icon={siteIcon} cover={siteCover} title={pageTitle()} />
       </div>
     </section>
   </div>
@@ -330,47 +284,21 @@ const HeroSection = ({ siteIcon, siteCover }) => (
  * 首页各段
  * ------------------------------------------------------------------ */
 
-const StatStrip = ({ runningCount, directionCount }) => {
-  const stats = [
-    { label: '流水线阶段', value: PIPELINE.length, unit: '步' },
-    { label: '在跑方向', value: runningCount, unit: `/ ${directionCount}` }
-  ]
-
-  return (
-    <div className='opc-stats'>
-      {stats.map(item => (
-        <div key={item.label} className='opc-stat'>
-          <div className='opc-stat-value'>
-            {item.value}
-            <span className='opc-stat-unit'>{item.unit}</span>
-          </div>
-          <div className='opc-muted mt-1 text-xs'>{item.label}</div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 const DirectionsPanel = () => {
   const items = list('OPC_NOW_ITEMS').map(parseDirection)
-  const running = items.filter(item => item.stage === 'running').length
 
   return (
     <section id='directions' className='opc-block'>
       <SectionHead
-        index='01 / 方向'
+        index='01 / 探索'
         title={c('OPC_NOW_TITLE')}
         description={c('OPC_NOW_DESCRIPTION')}
-        action={
-          <StatStrip directionCount={items.length} runningCount={running} />
-        }
       />
       <ul className='opc-list'>
         {items.map(item => (
           <li key={item.name} className='opc-list-row'>
             <span className='opc-list-name'>{item.name}</span>
             <span className='opc-muted opc-list-detail'>{item.detail}</span>
-            <StageTag stage={item.stage}>{item.stage}</StageTag>
           </li>
         ))}
       </ul>
@@ -381,7 +309,7 @@ const DirectionsPanel = () => {
 const MethodPanel = () => (
   <section className='opc-block'>
     <SectionHead
-      index='02 / 方法'
+      index='02 / 实验室'
       title={c('OPC_METHOD_TITLE')}
       description={c('OPC_METHOD_DESCRIPTION')}
     />
@@ -463,7 +391,7 @@ const RecordsPanel = ({ posts, postCount }) => {
   return (
     <section id='records' className='opc-block'>
       <SectionHead
-        index='03 / 记录'
+        index='04 / 手记'
         title={c('OPC_RECORDS_TITLE')}
         description={c('OPC_RECORDS_DESCRIPTION')}
         action={
@@ -482,6 +410,88 @@ const RecordsPanel = ({ posts, postCount }) => {
         ) : (
           <EmptyState title='还没有公开记录' />
         )}
+      </div>
+    </section>
+  )
+}
+
+const WorksPanel = ({ works }) => (
+  <section id='works' className='opc-block'>
+    <SectionHead
+      index='03 / 作品'
+      title='创意作品'
+      description='把想法做成可玩、可看、可用的东西。'
+    />
+    <div className='opc-records'>
+      {(works || []).length > 0 ? (
+        works.map(post => (
+          <PostCard key={post.slug || post.title} post={post} />
+        ))
+      ) : (
+        <EmptyState title='作品整理中' />
+      )}
+    </div>
+  </section>
+)
+
+const SocialPanel = () => {
+  const email = decryptEmail(siteConfig('CONTACT_EMAIL') || '')
+  const qrItems = [
+    {
+      label: '微信公众号',
+      qr: '/brand/wechat.jpg',
+      note: siteConfig('CONTACT_WEHCHAT_PUBLIC')
+    },
+    { label: '微信视频号', qr: '/brand/channels.jpeg' }
+  ]
+  const linkItems = [
+    { label: '小红书', href: siteConfig('CONTACT_XIAOHONGSHU') },
+    { label: '抖音', href: siteConfig('CONTACT_DOUYIN') },
+    { label: 'Facebook', href: siteConfig('CONTACT_FACEBOOK') },
+    { label: 'Instagram', href: siteConfig('CONTACT_INSTAGRAM') },
+    { label: '邮箱', href: email ? `mailto:${email}` : '' }
+  ].filter(item => item.href)
+
+  return (
+    <section id='social' className='opc-block'>
+      <SectionHead
+        index='05 / 联系'
+        title='联系与关注'
+        description='在下面这些地方，可以找到我。'
+      />
+      <div className='opc-social'>
+        {qrItems.map(item => (
+          <div key={item.label} className='opc-social-item'>
+            <div className='opc-social-qr'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.qr} alt={item.label} loading='lazy' />
+            </div>
+            <div className='opc-social-label'>{item.label}</div>
+            {item.note && (
+              <div className='opc-muted text-xs'>{item.note}</div>
+            )}
+          </div>
+        ))}
+        {linkItems.map(item => (
+          <a
+            key={item.label}
+            href={item.href}
+            target='_blank'
+            rel='noreferrer'
+            className='opc-social-link'
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+      <div className='mt-6 flex justify-center'>
+        <PosterShare
+          card={brandCard({
+            title: siteName(),
+            cover: '/brand/portrait.jpg'
+          })}
+          label='分享本站'
+        />
       </div>
     </section>
   )
@@ -506,14 +516,6 @@ const OpcFooter = () => (
           NotionNext
         </SmartLink>{' '}
         开发 · 主题 OPC
-      </div>
-      <div className='flex flex-wrap gap-4'>
-        <SmartLink href='https://notionnext.tangly1024.com/user-guide/start-here'>
-          NotionNext 帮助
-        </SmartLink>
-        <SmartLink href='https://notionnext.tangly1024.com/user-guide/themes/opc'>
-          OPC 主题文档
-        </SmartLink>
       </div>
     </div>
   </footer>
@@ -622,6 +624,13 @@ const Style = () => (
       color: var(--opc-console-bg);
       font-size: 0.85rem;
       font-weight: 700;
+    }
+
+    #theme-opc .opc-brand-mark img {
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      object-fit: cover;
     }
 
     #theme-opc .opc-nav-link {
@@ -1058,6 +1067,67 @@ const Style = () => (
       transition: color 0.18s ease;
     }
 
+    /* 社交 */
+    #theme-opc .opc-social {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+      align-items: center;
+    }
+
+    #theme-opc .opc-social-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 0.5rem;
+      background: color-mix(in srgb, var(--opc-console-card) 60%, transparent);
+      padding: 0.75rem;
+      min-width: 5.5rem;
+      text-align: center;
+    }
+
+    #theme-opc .opc-social-qr {
+      width: 5.5rem;
+      height: 5.5rem;
+      border-radius: 0.375rem;
+      overflow: hidden;
+    }
+
+    #theme-opc .opc-social-qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #theme-opc .opc-social-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    #theme-opc .opc-social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      padding: 0 1rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--opc-console-text);
+      transition:
+        border-color 0.18s ease,
+        color 0.18s ease;
+    }
+
+    #theme-opc .opc-social-link:hover {
+      border-color: var(--opc-console-primary);
+      color: var(--opc-console-primary);
+    }
+
     /* 文章页 */
     #theme-opc .opc-post-meta {
       display: flex;
@@ -1133,7 +1203,9 @@ const LayoutIndex = props => {
       <HeroSection siteIcon={siteIcon} siteCover={siteCover} />
       <DirectionsPanel />
       <MethodPanel />
+      <WorksPanel works={props?.creativeWorks || []} />
       <RecordsPanel posts={posts} postCount={props?.postCount} />
+      <SocialPanel />
     </main>
   )
 }
@@ -1162,7 +1234,10 @@ const LayoutSlug = props => {
         ) : post ? (
           <>
             <NotionPage {...props} />
-            <ShareBar post={post} />
+            <div className='flex flex-wrap items-center justify-between gap-3'>
+              <ShareBar post={post} />
+              <PosterShare card={articleCard(post)} label='分享' />
+            </div>
             <Comment frontMatter={post} />
           </>
         ) : (
