@@ -1,10 +1,10 @@
 const CONFIG = {
   OPC_NAME: '', // 留空时读取站点标题
-  OPC_KICKER: '医药从业者 / 跨学科实践者', // 首屏标签
-  OPC_TITLE: '', // 留空时读取作者名或站点标题
+  OPC_KICKER: '医药大健康从业者 · 企业 AI 赋能实践者', // 首屏标签
+  OPC_TITLE: '大橙子🍊', // 显示昵称（AUTHOR 已改真名）
   OPC_SUBTITLE: '读一点世界，玩一点创意，做一点改变。', // 副标题
   OPC_DESCRIPTION:
-    '深耕医药与商业，热爱表达与思考，探索 AI、游戏和创新产品，让好奇心成为创造力。', // 主介绍
+    '深耕医药大健康与企业 AI 赋能，立足佛山、广州，面向粤港澳大湾区。', // 主介绍
   OPC_PRIMARY_TEXT: '看我在做什么', // 主按钮文字
   OPC_PRIMARY_URL: '#directions', // 主按钮链接
   OPC_SECONDARY_TEXT: '看我的作品', // 副按钮文字
@@ -12,7 +12,9 @@ const CONFIG = {
   OPC_STATUS_TEXT: '长期经营 · 自然生长', // 顶栏状态标签
   OPC_CARD_TITLE: '关于我', // 关于我-标题
   OPC_CARD_DESCRIPTION:
-    '深耕医药与商业，热爱表达与思考。', // 关于我-描述
+    '深耕医药大健康与渠道经营，关注企业数字化转型、人工智能应用及商业创新。', // 关于我-描述
+  OPC_CARD_DIRECTION:
+    '探索 AI 如何帮助企业提升经营效率、拓展业务增长机会，让技术真正服务于商业与生活。', // 关于我-方向
   OPC_NOW_TITLE: '六大探索方向', // 方向段标题
   OPC_NOW_DESCRIPTION:
     '把好奇心落成真实的事：一边工作，一边做作品。', // 方向段说明

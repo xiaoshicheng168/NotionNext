@@ -241,12 +241,17 @@ const AboutCard = ({ icon, cover, title }) => (
 
     {cover && (
       <div className='opc-ticket-cover'>
+        <div
+          className='opc-ticket-cover-bg'
+          aria-hidden='true'
+          style={{ backgroundImage: `url(${cover})` }}
+        />
         <LazyImage
           priority
           src={cover}
           fallbackSrc='/bg_image.jpg'
           alt={`${title} 封面`}
-          className='h-full w-full object-contain'
+          className='opc-ticket-cover-img'
         />
       </div>
     )}
@@ -258,7 +263,7 @@ const AboutCard = ({ icon, cover, title }) => (
       </div>
       <div>
         <dt>方向</dt>
-        <dd className='opc-muted'>{c('OPC_NOW_DESCRIPTION')}</dd>
+        <dd className='opc-muted'>{c('OPC_CARD_DIRECTION')}</dd>
       </div>
     </dl>
   </aside>
@@ -862,6 +867,8 @@ const Style = () => (
     }
 
     #theme-opc .opc-ticket-cover {
+      position: relative;
+      overflow: hidden;
       aspect-ratio: 3 / 4;
       /* 单列布局下封面不能随宽度无限长高，否则会盖过文字 */
       max-height: 24rem;
@@ -870,6 +877,24 @@ const Style = () => (
         var(--opc-console-border) 40%,
         transparent
       );
+    }
+
+    #theme-opc .opc-ticket-cover-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px);
+      transform: scale(1.15);
+    }
+
+    #theme-opc .opc-ticket-cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
     }
 
     #theme-opc .opc-ticket-rows > div {
