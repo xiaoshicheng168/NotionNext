@@ -1320,17 +1320,21 @@ const Style = () => (
       color: var(--opc-console-primary);
     }
 
-    /* 二维码 Popover（锚定入口按钮的浮层，带小箭头） */
-    #theme-opc .opc-qr-popover {
+    /* 二维码 Popover（createPortal 挂到 body，在 #theme-opc 之外，故用全局选择器 + 自带配色变量） */
+    .opc-qr-popover {
+      --opc-qr-card: #ffffff;
+      --opc-qr-text: #111827;
+      --opc-qr-text-secondary: #556070;
+      --opc-qr-hairline: rgba(17, 24, 39, 0.14);
+      --opc-qr-shadow: rgba(17, 24, 39, 0.24);
       position: fixed;
       z-index: 70;
       width: min(280px, calc(100vw - 24px));
-      background: var(--opc-console-card);
-      color: var(--opc-console-text);
-      border: 1px solid var(--opc-hairline);
+      background: var(--opc-qr-card);
+      color: var(--opc-qr-text);
+      border: 1px solid var(--opc-qr-hairline);
       border-radius: 0.75rem;
-      box-shadow: 0 18px 50px
-        color-mix(in srgb, var(--opc-console-text) 24%, transparent);
+      box-shadow: 0 18px 50px var(--opc-qr-shadow);
       padding: 14px 16px 16px;
       text-align: center;
       opacity: 0;
@@ -1338,7 +1342,15 @@ const Style = () => (
       animation: opc-qr-pop 0.18s ease forwards;
     }
 
-    #theme-opc .opc-qr-popover--closing {
+    .dark .opc-qr-popover {
+      --opc-qr-card: #0f172a;
+      --opc-qr-text: #f8fafc;
+      --opc-qr-text-secondary: #94a3b8;
+      --opc-qr-hairline: rgba(248, 250, 252, 0.14);
+      --opc-qr-shadow: rgba(0, 0, 0, 0.5);
+    }
+
+    .opc-qr-popover--closing {
       animation: opc-qr-pop-out 0.15s ease forwards;
     }
 
@@ -1361,38 +1373,38 @@ const Style = () => (
     }
 
     /* 小箭头：默认浮层在按钮上方（箭头朝下指向按钮），left 由 JS 对准按钮中心 */
-    #theme-opc .opc-qr-popover-arrow {
+    .opc-qr-popover-arrow {
       position: absolute;
       left: 50%;
       bottom: -7px;
       width: 12px;
       height: 12px;
-      background: var(--opc-console-card);
-      border-right: 1px solid var(--opc-hairline);
-      border-bottom: 1px solid var(--opc-hairline);
+      background: var(--opc-qr-card);
+      border-right: 1px solid var(--opc-qr-hairline);
+      border-bottom: 1px solid var(--opc-qr-hairline);
       transform: rotate(45deg);
     }
 
     /* 浮层翻到按钮下方时箭头朝上 */
-    #theme-opc .opc-qr-popover[data-placement='bottom'] .opc-qr-popover-arrow {
+    .opc-qr-popover[data-placement='bottom'] .opc-qr-popover-arrow {
       bottom: auto;
       top: -7px;
       border-right: 0;
       border-bottom: 0;
-      border-left: 1px solid var(--opc-hairline);
-      border-top: 1px solid var(--opc-hairline);
+      border-left: 1px solid var(--opc-qr-hairline);
+      border-top: 1px solid var(--opc-qr-hairline);
     }
 
-    #theme-opc .opc-qr-popover-title {
+    .opc-qr-popover-title {
       display: block;
       font-size: 0.95rem;
       font-weight: 600;
       text-align: left;
-      border-bottom: 1px solid var(--opc-hairline);
+      border-bottom: 1px solid var(--opc-qr-hairline);
       padding-bottom: 10px;
     }
 
-    #theme-opc .opc-qr-popover img {
+    .opc-qr-popover img {
       width: min(100%, 240px);
       height: auto;
       margin: 12px auto 8px;
@@ -1404,8 +1416,8 @@ const Style = () => (
       user-select: auto;
     }
 
-    #theme-opc .opc-qr-popover p {
-      color: var(--opc-console-text-secondary);
+    .opc-qr-popover p {
+      color: var(--opc-qr-text-secondary);
       font-size: 0.8rem;
       margin: 0;
     }
