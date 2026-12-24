@@ -472,42 +472,69 @@ const WorksPanel = ({ works }) => (
   </section>
 )
 
-const QrModal = ({ label, qr, onClose }) => {
+const QrPopover = ({ label, qr, anchor, onClose }) => {
   const ref = useRef(null)
+
+  // 在入口按钮附近定位，视口边缘自动收拢
   useEffect(() => {
-    if (ref.current && !ref.current.open) ref.current.showModal()
-  }, [])
+    const el = ref.current
+    if (!el || !anchor) return
+    const r = anchor.getBoundingClientRect()
+    const pw = el.offsetWidth || 280
+    const ph = el.offsetHeight || 360
+    const gap = 8
+    let left = r.left + r.width / 2 - pw / 2
+    left = Math.max(12, Math.min(left, window.innerWidth - pw - 12))
+    let top = r.bottom + gap
+    if (top + ph > window.innerHeight - 12) {
+      top = r.top - ph - gap
+      if (top < 12) top = 12
+    }
+    el.style.left = `${left}px`
+    el.style.top = `${top}px`
+  }, [anchor])
+
+  // 点外部 / Esc / 再次点入口关闭
+  useEffect(() => {
+    function onDoc(e) {
+      const el = ref.current
+      if (!el) return
+      if (el.contains(e.target)) return
+      if (anchor && anchor.contains(e.target)) return
+      onClose()
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('touchstart', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('touchstart', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [anchor, onClose])
+
   return createPortal(
-    <dialog
-      ref={ref}
-      className='opc-qr-dialog'
-      aria-label={label}
-      onClose={onClose}
-      onClick={event => {
-        if (event.target === event.currentTarget) event.currentTarget.close()
-      }}
-    >
-      <div className='opc-qr-dialog-inner'>
-        <div className='opc-qr-dialog-head'>
-          <strong>{label}</strong>
-          <button
-            type='button'
-            onClick={e => e.currentTarget.closest('dialog')?.close()}
-          >
-            关闭 ×
-          </button>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt={label} />
-        <p>长按图片保存或识别二维码</p>
+    <div ref={ref} className='opc-qr-popover' role='dialog' aria-label={label}>
+      <div className='opc-qr-popover-head'>
+        <strong>{label}</strong>
+        <button type='button' onClick={onClose}>
+          关闭 ×
+        </button>
       </div>
-    </dialog>,
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={qr} alt={label} />
+      <p>长按图片保存或识别二维码</p>
+    </div>,
     document.body
   )
 }
 
 const SocialPanel = () => {
   const [qrOpen, setQrOpen] = useState(null)
+  const [qrAnchor, setQrAnchor] = useState(null)
   const email = decryptEmail(siteConfig('CONTACT_EMAIL') || '')
   const items = [
     { label: '微信公众号', qr: '/brand/wechat.jpg' },
@@ -534,7 +561,14 @@ const SocialPanel = () => {
               key={item.label}
               type='button'
               className='opc-social-link'
-              onClick={() => setQrOpen(item.label)}
+              onClick={event => {
+                if (qrOpen === item.label) {
+                  setQrOpen(null)
+                } else {
+                  setQrAnchor(event.currentTarget)
+                  setQrOpen(item.label)
+                }
+              }}
             >
               {item.label}
             </button>
@@ -558,9 +592,10 @@ const SocialPanel = () => {
         />
       </div>
       {activeQr && (
-        <QrModal
+        <QrPopover
           label={activeQr.label}
           qr={activeQr.qr}
+          anchor={qrAnchor}
           onClose={() => setQrOpen(null)}
         />
       )}
@@ -866,9 +901,8 @@ const Style = () => (
     #theme-opc .opc-ticket-cover {
       position: relative;
       overflow: hidden;
-      aspect-ratio: 3 / 4;
-      /* 单列布局下封面不能随宽度无限长高，否则会盖过文字 */
-      max-height: 24rem;
+      width: 100%;
+      height: 24rem;
       background: color-mix(
         in srgb,
         var(--opc-console-border) 40%,
@@ -1222,61 +1256,67 @@ const Style = () => (
       color: var(--opc-console-primary);
     }
 
-    /* 二维码弹窗 */
-    #theme-opc .opc-qr-dialog {
-      color: #252820;
-      background: #f8f4e9;
-      margin: auto;
-      width: min(90vw, 320px);
-      max-height: 90vh;
-      border: 0;
-      padding: 0;
+    /* 二维码 Popover */
+    #theme-opc .opc-qr-popover {
+      position: fixed;
+      z-index: 70;
+      width: min(280px, calc(100vw - 24px));
+      background: var(--opc-console-card);
+      color: var(--opc-console-text);
+      border: 1px solid var(--opc-hairline);
       border-radius: 0.75rem;
-      overscroll-behavior: contain;
-    }
-
-    #theme-opc .opc-qr-dialog::backdrop {
-      background: #171a16a8;
-    }
-
-    #theme-opc .opc-qr-dialog-inner {
-      padding: 18px 20px 22px;
+      box-shadow: 0 18px 50px
+        color-mix(in srgb, var(--opc-console-text) 24%, transparent);
+      padding: 14px 16px 16px;
       text-align: center;
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      animation: opc-qr-pop 0.18s ease forwards;
     }
 
-    #theme-opc .opc-qr-dialog-head {
+    @keyframes opc-qr-pop {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #theme-opc .opc-qr-popover-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      border-bottom: 1px solid #b9af99;
-      padding-bottom: 12px;
-      font-size: 1.05rem;
+      border-bottom: 1px solid var(--opc-hairline);
+      padding-bottom: 10px;
+      font-size: 0.95rem;
+      text-align: left;
     }
 
-    #theme-opc .opc-qr-dialog-head button {
+    #theme-opc .opc-qr-popover-head button {
       border: 0;
       background: transparent;
-      color: #982f18;
-      font-size: 1rem;
+      color: var(--opc-console-text-secondary);
+      font-size: 1.1rem;
+      line-height: 1;
       cursor: pointer;
-      padding: 0;
+      padding: 0 2px;
     }
 
-    #theme-opc .opc-qr-dialog img {
-      width: min(100%, 260px);
+    #theme-opc .opc-qr-popover img {
+      width: min(100%, 240px);
       height: auto;
-      margin: 16px auto 8px;
+      margin: 12px auto 8px;
       display: block;
+      border-radius: 0.375rem;
       -webkit-touch-callout: default;
       touch-action: auto;
       -webkit-user-select: auto;
       user-select: auto;
     }
 
-    #theme-opc .opc-qr-dialog p {
-      color: #665f50;
-      font-size: 0.85rem;
+    #theme-opc .opc-qr-popover p {
+      color: var(--opc-console-text-secondary);
+      font-size: 0.8rem;
       margin: 0;
     }
 

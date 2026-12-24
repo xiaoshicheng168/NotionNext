@@ -204,6 +204,7 @@ async function posterCartoon(ctx, card) {
 // ---------- 品牌卡 · 英伦商务版 ----------
 async function posterBusiness(ctx, card) {
   const bg = '#f2f4f6'
+  const panel = '#fafbfc'
   const dark = '#14171b'
   const accent = '#2f6f8f'
   const muted = '#69747d'
@@ -212,43 +213,58 @@ async function posterBusiness(ctx, card) {
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, 1080, 1440)
 
-  // 左侧照片列（london-street，铺满裁切，不拉伸）
+  // 上方照片带：full-width 适中 cover，人物居中聚焦，保留街景与钟楼
   const photo = await loadImage(card.businessPhoto || card.cover)
-  if (photo) paintImage(ctx, photo, 0, 0, 460, 1440, 'cover', 0.5, 0.45)
+  if (photo) paintImage(ctx, photo, 0, 0, 1080, 760, 'cover', 0.5, 0.35)
 
-  // 右侧文字区（现代无衬线）
-  const rx = 520
+  // 下方文字面板（现代无衬线，上图下文）
+  ctx.fillStyle = panel
+  ctx.fillRect(0, 760, 1080, 680)
+
+  const lx = 96
+  ctx.textBaseline = 'alphabetic'
+
   ctx.fillStyle = accent
-  ctx.font = '600 27px ' + sans
-  ctx.fillText('PROFILE · ' + BRAND.siteName, rx, 140)
+  ctx.font = '600 26px ' + sans
+  ctx.fillText('PROFILE · ' + BRAND.siteName, lx, 830)
 
   ctx.fillStyle = dark
-  ctx.font = 'bold 86px ' + sans
-  ctx.fillText(card.realName, rx, 280)
+  ctx.font = 'bold 76px ' + sans
+  ctx.fillText(card.realName, lx, 925)
+  const nameW = ctx.measureText(card.realName).width
   ctx.fillStyle = muted
   ctx.font = '34px ' + sans
-  ctx.fillText(card.nickname, rx, 340)
+  ctx.fillText('· ' + card.nickname, lx + nameW + 20, 918)
 
   ctx.fillStyle = accent
-  ctx.fillRect(rx, 392, 68, 4)
+  ctx.fillRect(lx, 975, 64, 4)
 
   ctx.fillStyle = dark
-  ctx.font = '600 46px ' + sans
-  ctx.fillText(card.positioning, rx, 476)
+  ctx.font = '600 42px ' + sans
+  ctx.fillText(card.positioning, lx, 1038)
   ctx.fillStyle = muted
-  ctx.font = '31px ' + sans
-  ctx.fillText(card.region, rx, 536)
+  ctx.font = '29px ' + sans
+  ctx.fillText(card.region, lx, 1092)
 
   slogan.forEach((line, i) => {
     ctx.fillStyle = muted
     ctx.font = '29px ' + sans
-    ctx.fillText(line, rx, 634 + i * 52)
+    ctx.fillText(line, lx, 1150 + i * 48)
   })
 
+  // 分隔线（左段，避开右侧二维码）
+  ctx.strokeStyle = '#d7dde2'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(lx, 1295)
+  ctx.lineTo(740, 1295)
+  ctx.stroke()
+
+  // 网址（左，完整显示）+ 二维码（右下，留足间距与白边）
   ctx.fillStyle = dark
   ctx.font = '600 30px ' + sans
-  ctx.fillText(card.site || siteHost, rx, 1330)
-  drawCode(ctx, card, 740, 1180, 210, dark, '#fff')
+  ctx.fillText(card.site || siteHost, lx, 1350)
+  drawCode(ctx, card, 784, 1240, 200, dark, '#fff')
 }
 
 // ---------- 文章/创意/实践卡（保持现有排版） ----------
