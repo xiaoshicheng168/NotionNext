@@ -271,6 +271,7 @@ const nextConfig = {
         { source: '/modules/pharma-orange', destination: '/category/%E5%8C%BB%E8%8D%AF%E5%AE%9E%E8%B7%B5', permanent: true },
         { source: '/modules/life-notes', destination: '/category/%E7%94%9F%E6%B4%BB%E6%89%8B%E8%AE%B0', permanent: true },
         { source: '/works/:slug', destination: '/article/:slug', permanent: true },
+        { source: '/article/440ef588-c0f9-8058-8ffc-ed1adc0356ce', destination: '/article/stop-building-start-living', permanent: true },
         { source: '/practice/visit-review', destination: '/visit-review.html', permanent: true },
         { source: '/practice/visit-review/', destination: '/visit-review.html', permanent: true }
       ]

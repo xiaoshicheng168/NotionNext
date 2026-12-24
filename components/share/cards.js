@@ -33,7 +33,7 @@ export function articleCard(post) {
     category: post?.category || '',
     summary: post?.summary || '',
     date: post?.publishDay || post?.lastEditedDay || '',
-    path: `/article/${post?.slug || ''}`,
+    path: post?.href || `/${post?.slug || ''}`,
     cover: post?.pageCoverThumbnail || post?.pageCover || ''
   }
 }
