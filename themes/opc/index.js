@@ -59,8 +59,7 @@ const DIRECTION_STAGES = {
   短剧: 'review',
   工具产品: 'done',
   流量媒体: 'running',
-  AI企业工作流: 'running',
-  量化交易: 'review'
+  AI企业工作流: 'running'
 }
 
 const DIRECTION_DETAILS = {
@@ -69,8 +68,7 @@ const DIRECTION_DETAILS = {
   短剧: '脚本与分镜 · 原型中',
   工具产品: '独立产品 · 打磨中',
   流量媒体: '获客渠道 · 自动搭建',
-  AI企业工作流: '组织协作 · 自动运行',
-  量化交易: '策略观察 · 长期研究'
+  AI企业工作流: '组织协作 · 自动运行'
 }
 
 const parseDirection = value => {
