@@ -125,10 +125,18 @@ export const normalizeHtmlArtifactHeight = value => {
   )
 }
 
-const getConfiguredHeight = (block, isHtmlArtifact) => {
+const getConfiguredHeight = (block, isHtmlArtifact, forceAutoHeight) => {
+  if (forceAutoHeight) return null
   const height = Number(block?.format?.block_height)
   if (Number.isFinite(height) && height > 0) return height
   return isHtmlArtifact ? 640 : null
+}
+
+/** 站内互动应用（如 /games-external/ruler.html）按视口高度自适应，忽略 Notion block_height */
+const isLocalInteractiveEmbed = source => {
+  if (typeof source !== 'string') return false
+  const src = source.trim()
+  return /\/games-external\//.test(src) || /^\/.+\.html/.test(src)
 }
 
 const NotionEmbed = ({ block }) => {
@@ -145,7 +153,11 @@ const NotionEmbed = ({ block }) => {
   const srcDoc = isHtmlArtifact
     ? block?.format?.html_artifact_content
     : undefined
-  const configuredHeight = getConfiguredHeight(block, isHtmlArtifact)
+  const configuredHeight = getConfiguredHeight(
+    block,
+    isHtmlArtifact,
+    isLocalInteractiveEmbed(source)
+  )
   const [height, setHeight] = useState(configuredHeight)
 
   const requestHtmlArtifactHeight = () => {
