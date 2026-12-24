@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Comment from '@/components/Comment'
 import ArticleLock from '@/components/ArticleLock'
@@ -472,39 +472,82 @@ const WorksPanel = ({ works }) => (
   </section>
 )
 
-const QrPopover = ({ label, qr, anchor, onClose }) => {
+const QrPopover = ({ label, qr, anchor, onClose, hoverable = true }) => {
   const ref = useRef(null)
+  const closeTimer = useRef(null)
+  const closingRef = useRef(false)
+  const [closing, setClosing] = useState(false)
 
-  // 在入口按钮附近定位，视口边缘自动收拢
+  const clearTimer = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current)
+      closeTimer.current = null
+    }
+  }
+
+  const close = () => {
+    if (closingRef.current) return
+    closingRef.current = true
+    clearTimer()
+    setClosing(true)
+    window.setTimeout(onClose, 150)
+  }
+
+  const scheduleClose = () => {
+    clearTimer()
+    closeTimer.current = window.setTimeout(close, 220)
+  }
+
+  // 组件卸载时清掉未触发的延迟关闭定时器，避免切换入口时误关新浮层
+  useEffect(() => clearTimer, [])
+
+  // 锚定入口按钮正上方、水平对齐；上方空间不足时翻到下方；水平收拢不溢出
   useEffect(() => {
     const el = ref.current
     if (!el || !anchor) return
     const r = anchor.getBoundingClientRect()
     const pw = el.offsetWidth || 280
     const ph = el.offsetHeight || 360
-    const gap = 8
+    const gap = 12
     let left = r.left + r.width / 2 - pw / 2
     left = Math.max(12, Math.min(left, window.innerWidth - pw - 12))
-    let top = r.bottom + gap
-    if (top + ph > window.innerHeight - 12) {
-      top = r.top - ph - gap
-      if (top < 12) top = 12
-    }
+    const placeAbove = r.top - ph - gap >= 12
     el.style.left = `${left}px`
-    el.style.top = `${top}px`
+    el.style.top = `${placeAbove ? r.top - ph - gap : r.bottom + gap}px`
+    el.dataset.placement = placeAbove ? 'top' : 'bottom'
+    // 箭头指向入口按钮中心（在浮层内收拢，避免按钮靠边时箭头偏开）
+    const arrow = el.querySelector('.opc-qr-popover-arrow')
+    if (arrow) {
+      const center = r.left + r.width / 2
+      arrow.style.left = `${Math.max(10, Math.min(pw - 22, center - left - 6))}px`
+    }
   }, [anchor])
 
-  // 点外部 / Esc / 再次点入口关闭
+  // 桌面悬停：鼠标离开按钮后短暂延迟关闭；进入按钮或浮层则取消
+  useEffect(() => {
+    if (!hoverable || !anchor) return
+    const enter = clearTimer
+    const leave = scheduleClose
+    anchor.addEventListener('mouseenter', enter)
+    anchor.addEventListener('mouseleave', leave)
+    return () => {
+      anchor.removeEventListener('mouseenter', enter)
+      anchor.removeEventListener('mouseleave', leave)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchor, hoverable])
+
+  // 点外部 / Esc 关闭
   useEffect(() => {
     function onDoc(e) {
       const el = ref.current
       if (!el) return
       if (el.contains(e.target)) return
       if (anchor && anchor.contains(e.target)) return
-      onClose()
+      close()
     }
     function onKey(e) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     document.addEventListener('mousedown', onDoc)
     document.addEventListener('touchstart', onDoc)
@@ -514,16 +557,20 @@ const QrPopover = ({ label, qr, anchor, onClose }) => {
       document.removeEventListener('touchstart', onDoc)
       document.removeEventListener('keydown', onKey)
     }
-  }, [anchor, onClose])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchor, closing])
 
   return createPortal(
-    <div ref={ref} className='opc-qr-popover' role='dialog' aria-label={label}>
-      <div className='opc-qr-popover-head'>
-        <strong>{label}</strong>
-        <button type='button' onClick={onClose}>
-          关闭 ×
-        </button>
-      </div>
+    <div
+      ref={ref}
+      className={`opc-qr-popover${closing ? ' opc-qr-popover--closing' : ''}`}
+      role='dialog'
+      aria-label={label}
+      onMouseEnter={hoverable ? clearTimer : undefined}
+      onMouseLeave={hoverable ? scheduleClose : undefined}
+    >
+      <span className='opc-qr-popover-arrow' aria-hidden='true' />
+      <strong className='opc-qr-popover-title'>{label}</strong>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={qr} alt={label} />
       <p>长按图片保存或识别二维码</p>
@@ -536,6 +583,12 @@ const SocialPanel = () => {
   const [qrOpen, setQrOpen] = useState(null)
   const [qrAnchor, setQrAnchor] = useState(null)
   const email = decryptEmail(siteConfig('CONTACT_EMAIL') || '')
+  const hoverable = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches,
+    []
+  )
   const items = [
     { label: '微信公众号', qr: '/brand/wechat.jpg' },
     { label: '微信视频号', qr: '/brand/channels.jpeg' },
@@ -561,6 +614,16 @@ const SocialPanel = () => {
               key={item.label}
               type='button'
               className='opc-social-link'
+              onMouseEnter={
+                hoverable
+                  ? event => {
+                      if (qrOpen !== item.label) {
+                        setQrAnchor(event.currentTarget)
+                        setQrOpen(item.label)
+                      }
+                    }
+                  : undefined
+              }
               onClick={event => {
                 if (qrOpen === item.label) {
                   setQrOpen(null)
@@ -597,6 +660,7 @@ const SocialPanel = () => {
           qr={activeQr.qr}
           anchor={qrAnchor}
           onClose={() => setQrOpen(null)}
+          hoverable={hoverable}
         />
       )}
     </section>
@@ -1256,7 +1320,7 @@ const Style = () => (
       color: var(--opc-console-primary);
     }
 
-    /* 二维码 Popover */
+    /* 二维码 Popover（锚定入口按钮的浮层，带小箭头） */
     #theme-opc .opc-qr-popover {
       position: fixed;
       z-index: 70;
@@ -1270,36 +1334,62 @@ const Style = () => (
       padding: 14px 16px 16px;
       text-align: center;
       opacity: 0;
-      transform: translateY(6px) scale(0.98);
+      transform: translateY(8px);
       animation: opc-qr-pop 0.18s ease forwards;
+    }
+
+    #theme-opc .opc-qr-popover--closing {
+      animation: opc-qr-pop-out 0.15s ease forwards;
     }
 
     @keyframes opc-qr-pop {
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
-    #theme-opc .opc-qr-popover-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      border-bottom: 1px solid var(--opc-hairline);
-      padding-bottom: 10px;
-      font-size: 0.95rem;
-      text-align: left;
+    @keyframes opc-qr-pop-out {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(8px);
+      }
     }
 
-    #theme-opc .opc-qr-popover-head button {
-      border: 0;
-      background: transparent;
-      color: var(--opc-console-text-secondary);
-      font-size: 1.1rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 2px;
+    /* 小箭头：默认浮层在按钮上方（箭头朝下指向按钮），left 由 JS 对准按钮中心 */
+    #theme-opc .opc-qr-popover-arrow {
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 12px;
+      height: 12px;
+      background: var(--opc-console-card);
+      border-right: 1px solid var(--opc-hairline);
+      border-bottom: 1px solid var(--opc-hairline);
+      transform: rotate(45deg);
+    }
+
+    /* 浮层翻到按钮下方时箭头朝上 */
+    #theme-opc .opc-qr-popover[data-placement='bottom'] .opc-qr-popover-arrow {
+      bottom: auto;
+      top: -7px;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 1px solid var(--opc-hairline);
+      border-top: 1px solid var(--opc-hairline);
+    }
+
+    #theme-opc .opc-qr-popover-title {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      border-bottom: 1px solid var(--opc-hairline);
+      padding-bottom: 10px;
     }
 
     #theme-opc .opc-qr-popover img {

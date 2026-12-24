@@ -203,7 +203,7 @@ async function posterCartoon(ctx, card) {
 
 // ---------- 品牌卡 · 英伦商务版 ----------
 async function posterBusiness(ctx, card) {
-  const bg = '#f2f4f6'
+  const bg = '#eef2f5'
   const panel = '#fafbfc'
   const dark = '#14171b'
   const accent = '#2f6f8f'
@@ -212,59 +212,72 @@ async function posterBusiness(ctx, card) {
 
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, 1080, 1440)
-
-  // 上方照片带：full-width 适中 cover，人物居中聚焦，保留街景与钟楼
-  const photo = await loadImage(card.businessPhoto || card.cover)
-  if (photo) paintImage(ctx, photo, 0, 0, 1080, 760, 'cover', 0.5, 0.35)
-
-  // 下方文字面板（现代无衬线，上图下文）
-  ctx.fillStyle = panel
-  ctx.fillRect(0, 760, 1080, 680)
-
-  const lx = 96
   ctx.textBaseline = 'alphabetic'
 
+  // 右侧图片区：480×700（贴近原图 3:4 比例，适中 cover 几乎不裁切），
+  // 完整保留人物头/肩/腰与钟楼、街道环境，原图不重绘不拉伸
+  const photo = await loadImage(card.businessPhoto || card.cover)
+  if (photo) paintImage(ctx, photo, 560, 100, 480, 700, 'cover', 0.5, 0.5)
+
+  const lx = 80
+  const lw = 460
+
+  // 左侧文字区（左文右图，层级清晰）
   ctx.fillStyle = accent
-  ctx.font = '600 26px ' + sans
-  ctx.fillText('PROFILE · ' + BRAND.siteName, lx, 830)
+  ctx.font = '600 24px ' + sans
+  ctx.fillText('心想世程 · PROFILE', lx, 160)
 
   ctx.fillStyle = dark
-  ctx.font = 'bold 76px ' + sans
-  ctx.fillText(card.realName, lx, 925)
+  ctx.font = 'bold 88px ' + sans
+  ctx.fillText(card.realName, lx, 312)
   const nameW = ctx.measureText(card.realName).width
   ctx.fillStyle = muted
   ctx.font = '34px ' + sans
-  ctx.fillText('· ' + card.nickname, lx + nameW + 20, 918)
+  ctx.fillText('· ' + card.nickname, lx + nameW + 22, 302)
 
   ctx.fillStyle = accent
-  ctx.fillRect(lx, 975, 64, 4)
+  ctx.fillRect(lx, 360, 64, 5)
 
+  // 定位（可折两行）
   ctx.fillStyle = dark
-  ctx.font = '600 42px ' + sans
-  ctx.fillText(card.positioning, lx, 1038)
-  ctx.fillStyle = muted
-  ctx.font = '29px ' + sans
-  ctx.fillText(card.region, lx, 1092)
+  ctx.font = '600 40px ' + sans
+  const posLines = balanced(ctx, card.positioning, lw)
+  posLines.forEach((line, i) => {
+    ctx.fillText(line, lx, 444 + i * 56)
+  })
+  const regionY = 444 + posLines.length * 56 + 30
 
+  // 地区
+  ctx.fillStyle = muted
+  ctx.font = '28px ' + sans
+  ctx.fillText(card.region, lx, regionY)
+
+  // 主张三行
   slogan.forEach((line, i) => {
     ctx.fillStyle = muted
-    ctx.font = '29px ' + sans
-    ctx.fillText(line, lx, 1150 + i * 48)
+    ctx.font = '28px ' + sans
+    ctx.fillText(line, lx, regionY + 94 + i * 46)
   })
 
-  // 分隔线（左段，避开右侧二维码）
+  // 底部信息带（独立排版，网址与二维码不重叠）
+  ctx.fillStyle = panel
+  ctx.fillRect(0, 1020, 1080, 420)
   ctx.strokeStyle = '#d7dde2'
   ctx.lineWidth = 1.5
   ctx.beginPath()
-  ctx.moveTo(lx, 1295)
-  ctx.lineTo(740, 1295)
+  ctx.moveTo(80, 1020)
+  ctx.lineTo(1000, 1020)
   ctx.stroke()
 
-  // 网址（左，完整显示）+ 二维码（右下，留足间距与白边）
   ctx.fillStyle = dark
-  ctx.font = '600 30px ' + sans
-  ctx.fillText(card.site || siteHost, lx, 1350)
-  drawCode(ctx, card, 784, 1240, 200, dark, '#fff')
+  ctx.font = '600 32px ' + sans
+  ctx.fillText(card.site || siteHost, 80, 1094)
+  ctx.fillStyle = muted
+  ctx.font = '24px ' + sans
+  ctx.fillText('心想世程 · 分享我的主页', 80, 1136)
+
+  // 二维码（右下，留白边与可扫尺寸）
+  drawCode(ctx, card, 760, 1040, 220, dark, '#fff')
 }
 
 // ---------- 文章/创意/实践卡（保持现有排版） ----------
