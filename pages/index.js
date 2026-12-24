@@ -68,9 +68,9 @@ export async function getStaticProps(req) {
   props.posts = props.allPages?.filter(
     page => page.type === 'Post' && page.status === 'Published'
   )
-  // 创意作品区：首页单独拉 category=创意作品 的已发布文章（不受分页切片影响）
+  // 创意作品区：首页按「设计作品」标签筛选已发布文章（不受分页切片影响）
   props.creativeWorks =
-    props.posts?.filter(page => page?.category === '创意作品') || []
+    props.posts?.filter(page => page?.tags?.includes('设计作品')) || []
 
   // 处理分页
   const POST_LIST_STYLE = siteConfig(

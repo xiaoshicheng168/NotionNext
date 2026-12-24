@@ -255,6 +255,8 @@ const nextConfig = {
   redirects: process.env.EXPORT
     ? undefined
     : () => {
+      const categoryPath = name => `/category/${encodeURIComponent(name)}`
+      const tagPath = name => `/tag/${encodeURIComponent(name)}`
       return [
         {
           source: '/feed',
@@ -265,11 +267,19 @@ const nextConfig = {
         { source: '/articles/:slug', destination: '/article/:slug', permanent: true },
         { source: '/articles', destination: '/archive', permanent: true },
         { source: '/modules', destination: '/archive', permanent: true },
-        { source: '/modules/ai-brain', destination: '/category/AI%E8%A7%82%E5%AF%9F', permanent: true },
+        { source: '/modules/ai-brain', destination: categoryPath('AI 与技术'), permanent: true },
         { source: '/modules/biz-enablement', destination: '/archive', permanent: true },
-        { source: '/modules/club-ops', destination: '/category/%E8%A1%A8%E8%BE%BE%E6%88%90%E9%95%BF', permanent: true },
-        { source: '/modules/pharma-orange', destination: '/category/%E5%8C%BB%E8%8D%AF%E5%AE%9E%E8%B7%B5', permanent: true },
-        { source: '/modules/life-notes', destination: '/category/%E7%94%9F%E6%B4%BB%E6%89%8B%E8%AE%B0', permanent: true },
+        { source: '/modules/club-ops', destination: categoryPath('认知与成长'), permanent: true },
+        { source: '/modules/pharma-orange', destination: categoryPath('医药与健康'), permanent: true },
+        { source: '/modules/life-notes', destination: categoryPath('生活与人文'), permanent: true },
+        // 旧分类链接兼容跳转
+        { source: categoryPath('个人故事'), destination: categoryPath('医药与健康'), permanent: true },
+        { source: categoryPath('AI 观察'), destination: categoryPath('AI 与技术'), permanent: true },
+        { source: categoryPath('医药实践'), destination: categoryPath('医药与健康'), permanent: true },
+        { source: categoryPath('生活手记'), destination: categoryPath('生活与人文'), permanent: true },
+        { source: categoryPath('表达成长'), destination: categoryPath('认知与成长'), permanent: true },
+        { source: categoryPath('AI 共创'), destination: categoryPath('AI 与技术'), permanent: true },
+        { source: categoryPath('创意作品'), destination: tagPath('设计作品'), permanent: true },
         { source: '/works/:slug', destination: '/article/:slug', permanent: true },
         { source: '/article/440ef588-c0f9-8058-8ffc-ed1adc0356ce', destination: '/article/stop-building-start-living', permanent: true },
         { source: '/practice/visit-review', destination: '/visit-review.html', permanent: true },

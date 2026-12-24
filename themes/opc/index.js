@@ -67,6 +67,9 @@ const parseDirection = value => {
 }
 
 const getPostHref = post => post?.href || (post?.slug ? `/${post.slug}` : '#')
+const getCategoryHref = category =>
+  category ? `/category/${encodeURIComponent(category)}` : '#'
+const getTagHref = tag => (tag ? `/tag/${encodeURIComponent(tag)}` : '#')
 
 /** 作品直达链接：按 slug 匹配 OPC_WORK_LINKS（slug 可能带 article/ 前缀，取末段比对） */
 const getWorkLink = slug => {
@@ -223,51 +226,67 @@ const SiteAvatar = ({ icon, title }) => {
   )
 }
 
-const AboutCard = ({ icon, cover, title }) => (
-  <aside className='opc-ticket'>
-    <div className='opc-ticket-top'>
-      <div className='opc-ticket-tab'>{c('OPC_CARD_TITLE')}</div>
-    </div>
+const AboutCard = ({ icon, cover, title }) => {
+  const education = list('OPC_CARD_EDUCATION')
 
-    <div className='flex items-center gap-3 border-b px-5 py-4'>
-      <SiteAvatar icon={icon} title={title} />
-      <div className='min-w-0'>
-        <div className='opc-muted text-xs'>{c('OPC_KICKER')}</div>
-        <div className='mt-0.5 truncate text-sm font-semibold'>
-          {siteName()}
+  return (
+    <aside className='opc-ticket'>
+      <div className='opc-ticket-top'>
+        <div className='opc-ticket-tab'>{c('OPC_CARD_TITLE')}</div>
+      </div>
+
+      <div className='flex items-center gap-3 border-b px-5 py-4'>
+        <SiteAvatar icon={icon} title={title} />
+        <div className='min-w-0'>
+          <div className='opc-muted text-xs'>{c('OPC_KICKER')}</div>
+          <div className='mt-0.5 truncate text-sm font-semibold'>
+            {siteName()}
+          </div>
         </div>
       </div>
-    </div>
 
-    {cover && (
-      <div className='opc-ticket-cover'>
-        <div
-          className='opc-ticket-cover-bg'
-          aria-hidden='true'
-          style={{ backgroundImage: `url(${cover})` }}
-        />
-        <LazyImage
-          priority
-          src={cover}
-          fallbackSrc='/bg_image.jpg'
-          alt={`${title} 封面`}
-          className='opc-ticket-cover-img'
-        />
-      </div>
-    )}
+      {cover && (
+        <div className='opc-ticket-cover'>
+          <div
+            className='opc-ticket-cover-bg'
+            aria-hidden='true'
+            style={{ backgroundImage: `url(${cover})` }}
+          />
+          <LazyImage
+            priority
+            src={cover}
+            fallbackSrc='/bg_image.jpg'
+            alt={`${title} 封面`}
+            className='opc-ticket-cover-img'
+          />
+        </div>
+      )}
 
-    <dl className='opc-ticket-rows'>
-      <div>
-        <dt>简介</dt>
-        <dd>{c('OPC_CARD_DESCRIPTION')}</dd>
-      </div>
-      <div>
-        <dt>方向</dt>
-        <dd className='opc-muted'>{c('OPC_CARD_DIRECTION')}</dd>
-      </div>
-    </dl>
-  </aside>
-)
+      <dl className='opc-ticket-rows'>
+        <div>
+          <dt>简介</dt>
+          <dd>{c('OPC_CARD_DESCRIPTION')}</dd>
+        </div>
+        <div>
+          <dt>方向</dt>
+          <dd className='opc-muted'>{c('OPC_CARD_DIRECTION')}</dd>
+        </div>
+        {education.length > 0 && (
+          <div>
+            <dt>教育</dt>
+            <dd>
+              {education.map(item => (
+                <span key={item} className='block'>
+                  {item}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+  )
+}
 
 const HeroSection = ({ siteIcon, siteCover }) => (
   <div className='opc-hero-band'>
@@ -350,70 +369,91 @@ const MethodPanel = () => {
 const PostCard = ({ post }) => {
   const cover = post?.pageCoverThumbnail || post?.pageCover
   const workLink = getWorkLink(post?.slug)
+  const category = post?.category
+  const tags = Array.isArray(post?.tags) ? post.tags : []
 
   return (
-    <div
-      className={`opc-record group block transition ${
-        cover ? 'md:flex md:items-center md:gap-6' : ''
-      }`}
-    >
-      <SmartLink
-        href={getPostHref(post)}
-        className={`block min-w-0 flex-1 ${
-          cover ? 'md:flex md:items-center md:gap-6' : ''
-        }`}
-      >
-        {cover && (
-          <LazyImage
-            src={cover}
-            alt={`${post?.title || '文章'} 封面`}
-            className='mb-4 h-56 w-full rounded-md object-cover sm:h-64 md:mb-0 md:h-48 md:w-[35%] md:max-w-[360px] md:min-w-[260px]'
-          />
-        )}
-        <div className={`min-w-0 flex-1 ${cover ? 'md:py-4 md:pr-3' : ''}`}>
-          <div className='flex items-baseline justify-between gap-4'>
-            <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
-              <span className='opc-muted text-xs tabular-nums'>
-                {post?.publishDay || post?.lastEditedDay || '长期记录'}
-              </span>
-              <h3
-                className={`font-semibold ${
-                  cover ? 'text-lg md:text-xl' : 'text-base'
+    <div className='opc-record group block transition'>
+      <div className={cover ? 'md:flex md:items-center md:gap-6' : ''}>
+        <SmartLink
+          href={getPostHref(post)}
+          className={`block min-w-0 flex-1 ${
+            cover ? 'md:flex md:items-center md:gap-6' : ''
+          }`}
+        >
+          {cover && (
+            <LazyImage
+              src={cover}
+              alt={`${post?.title || '文章'} 封面`}
+              className='mb-4 h-56 w-full rounded-md object-cover sm:h-64 md:mb-0 md:h-48 md:w-[35%] md:max-w-[360px] md:min-w-[260px]'
+            />
+          )}
+          <div className={`min-w-0 flex-1 ${cover ? 'md:py-4 md:pr-3' : ''}`}>
+            <div className='flex items-baseline justify-between gap-4'>
+              <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
+                <span className='opc-muted text-xs tabular-nums'>
+                  {post?.publishDay || post?.lastEditedDay || '长期记录'}
+                </span>
+                <h3
+                  className={`font-semibold ${
+                    cover ? 'text-lg md:text-xl' : 'text-base'
+                  }`}
+                >
+                  {post?.title}
+                </h3>
+              </div>
+              {cover && (
+                <span
+                  aria-hidden='true'
+                  className='opc-record-arrow opc-muted shrink-0 text-lg transition'
+                >
+                  ↗
+                </span>
+              )}
+            </div>
+            {post?.summary && (
+              <p
+                className={`opc-muted mt-2 line-clamp-2 text-sm leading-6 ${
+                  cover ? 'max-w-2xl' : ''
                 }`}
               >
-                {post?.title}
-              </h3>
-            </div>
-            {cover && (
-              <span
-                aria-hidden='true'
-                className='opc-record-arrow opc-muted shrink-0 text-lg transition'
-              >
-                ↗
-              </span>
+                {post.summary}
+              </p>
             )}
           </div>
-          {post?.summary && (
-            <p
-              className={`opc-muted mt-2 line-clamp-2 text-sm leading-6 ${
-                cover ? 'max-w-2xl' : ''
-              }`}
+        </SmartLink>
+        {workLink && (
+          <div className={`shrink-0 ${cover ? 'md:pl-2' : 'mt-3'}`}>
+            <a
+              href={workLink}
+              target='_blank'
+              rel='noreferrer'
+              className='opc-action opc-secondary-action inline-flex min-h-[40px] items-center justify-center gap-2 px-4 text-sm font-semibold'
             >
-              {post.summary}
-            </p>
+              开始体验 <span aria-hidden='true'>↗</span>
+            </a>
+          </div>
+        )}
+      </div>
+      {(category || tags.length > 0) && (
+        <div className='opc-post-tags mt-3'>
+          {category && (
+            <SmartLink
+              href={getCategoryHref(category)}
+              className='opc-post-tag opc-post-category'
+            >
+              {category}
+            </SmartLink>
           )}
-        </div>
-      </SmartLink>
-      {workLink && (
-        <div className={`shrink-0 ${cover ? 'md:pl-2' : 'mt-3'}`}>
-          <a
-            href={workLink}
-            target='_blank'
-            rel='noreferrer'
-            className='opc-action opc-secondary-action inline-flex min-h-[40px] items-center justify-center gap-2 px-4 text-sm font-semibold'
-          >
-            开始体验 <span aria-hidden='true'>↗</span>
-          </a>
+          {tags.map(tag => (
+            <SmartLink
+              key={tag}
+              href={getTagHref(tag)}
+              className='opc-post-tag'
+            >
+              #{tag}
+            </SmartLink>
+          ))}
         </div>
       )}
     </div>
@@ -1434,6 +1474,180 @@ const Style = () => (
       font-size: 0.8125rem;
     }
 
+    #theme-opc .opc-post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    #theme-opc .opc-post-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 999px;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--opc-console-text-secondary);
+      transition:
+        border-color 0.18s ease,
+        color 0.18s ease,
+        background-color 0.18s ease;
+    }
+
+    #theme-opc .opc-post-tag:hover {
+      border-color: var(--opc-console-primary);
+      color: var(--opc-console-primary);
+    }
+
+    #theme-opc .opc-post-category {
+      border-color: var(--opc-accent-line);
+      background: var(--opc-accent-soft);
+      color: var(--opc-console-primary);
+    }
+
+    #theme-opc .opc-article-head {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--opc-hairline);
+      padding: 2rem 0 1.75rem;
+    }
+
+    #theme-opc .opc-article-title {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    #theme-opc .opc-article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.85rem;
+      margin-top: 1rem;
+      font-size: 0.8125rem;
+      color: var(--opc-console-text-secondary);
+    }
+
+    #theme-opc .opc-article-cover {
+      margin-top: 1.5rem;
+      overflow: hidden;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 0.75rem;
+      background: color-mix(
+        in srgb,
+        var(--opc-console-border) 40%,
+        transparent
+      );
+    }
+
+    #theme-opc .opc-article-cover img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 28rem;
+      object-fit: cover;
+    }
+
+    /* 归档筛选 */
+    #theme-opc .opc-archive-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 0.75rem;
+      background: color-mix(in srgb, var(--opc-console-card) 72%, transparent);
+      padding: 1rem 1.1rem;
+    }
+
+    #theme-opc .opc-filter-row {
+      display: grid;
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: 0.6rem;
+      align-items: start;
+    }
+
+    #theme-opc .opc-filter-label {
+      padding-top: 0.35rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--opc-console-primary);
+    }
+
+    #theme-opc .opc-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    #theme-opc .opc-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 2rem;
+      padding: 0 0.65rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--opc-console-text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition:
+        border-color 0.18s ease,
+        color 0.18s ease,
+        background-color 0.18s ease;
+    }
+
+    #theme-opc .opc-filter-chip:hover {
+      border-color: var(--opc-console-primary);
+      color: var(--opc-console-primary);
+    }
+
+    #theme-opc .opc-filter-chip.is-active {
+      border-color: var(--opc-accent-line);
+      background: var(--opc-accent-soft);
+      color: var(--opc-console-primary);
+      font-weight: 600;
+    }
+
+    #theme-opc .opc-filter-count {
+      font-size: 0.68rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+    }
+
+    #theme-opc .opc-filter-link {
+      margin-left: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--opc-console-primary);
+    }
+
+    #theme-opc .opc-filter-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    #theme-opc .opc-filter-reset {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: var(--opc-console-primary);
+      cursor: pointer;
+    }
+
+    #theme-opc .opc-filter-reset:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
     /* 页脚 */
     #theme-opc .opc-footer-inner {
       margin: 0 auto;
@@ -1499,6 +1713,50 @@ const LayoutIndex = props => {
   )
 }
 
+const ArticleHeader = ({ post }) => {
+  const author = siteConfig('AUTHOR')
+  const date = post?.publishDay || post?.lastEditedDay
+  const category = post?.category
+  const tags = Array.isArray(post?.tags) ? post.tags : []
+  const cover = post?.pageCover || post?.pageCoverThumbnail
+
+  return (
+    <header className='opc-article-head'>
+      <h1 className='opc-article-title'>{post?.title}</h1>
+      <div className='opc-article-meta'>
+        {author && <span>作者：{author}</span>}
+        {date && <time dateTime={date}>{date}</time>}
+        {category && (
+          <SmartLink
+            href={getCategoryHref(category)}
+            className='opc-post-tag opc-post-category'
+          >
+            {category}
+          </SmartLink>
+        )}
+        {tags.map(tag => (
+          <SmartLink
+            key={tag}
+            href={getTagHref(tag)}
+            className='opc-post-tag'
+          >
+            #{tag}
+          </SmartLink>
+        ))}
+      </div>
+      {cover && (
+        <div className='opc-article-cover'>
+          <LazyImage
+            src={cover}
+            alt={`${post?.title || '文章'} 封面`}
+            fallbackSrc='/bg_image.jpg'
+          />
+        </div>
+      )}
+    </header>
+  )
+}
+
 const LayoutSlug = props => {
   const post = props?.post
   const meta = [
@@ -1522,6 +1780,7 @@ const LayoutSlug = props => {
           <ArticleLock {...props} />
         ) : post ? (
           <>
+            <ArticleHeader post={post} />
             <NotionPage {...props} />
             <div className='flex flex-wrap items-center justify-between gap-3'>
               <PosterShare card={articleCard(post)} label='分享' />
@@ -1608,12 +1867,29 @@ const Pager = ({ page = 1, postCount = 0, posts = [] }) => {
 
 const LayoutPostList = props => {
   const posts = props.posts || []
+  const category = props?.category
+  const tag = props?.tag
+  const context = category
+    ? { title: `分类 · ${category}`, description: '按主题浏览文章。', href: '/category', label: '全部分类' }
+    : tag
+      ? { title: `标签 · ${tag}`, description: '按标签浏览文章。', href: '/tag', label: '全部标签' }
+      : {
+          title: '长期记录',
+          description: 'AI、产品、写作和一人公司实验的公开记录。'
+        }
 
   return (
-    <PageShell
-      title='长期记录'
-      description='AI、产品、写作和一人公司实验的公开记录。'
-    >
+    <PageShell title={context.title} description={context.description}>
+      {context.href && (
+        <div className='-mt-5 mb-6 flex flex-wrap items-center justify-between gap-3 text-sm'>
+          <SmartLink href={context.href} className='opc-nav-link'>
+            ← {context.label}
+          </SmartLink>
+          <span className='opc-muted text-xs tabular-nums'>
+            {props.postCount ?? posts.length} 篇
+          </span>
+        </div>
+      )}
       <div id='posts-wrapper' className='opc-records'>
         {posts.length > 0 ? (
           posts.map(post => (
@@ -1646,17 +1922,140 @@ const LayoutSearch = props => (
 )
 
 const LayoutArchive = props => {
-  const groups = Object.keys(props.archivePosts || {})
+  const archivePosts = props.archivePosts || {}
+  const groups = Object.keys(archivePosts)
+  const allPosts = groups.flatMap(year => archivePosts[year] || [])
+  const [activeCategory, setActiveCategory] = useState('')
+  const [activeTag, setActiveTag] = useState('')
+
+  const categoryCounts = {}
+  const tagCounts = {}
+  allPosts.forEach(post => {
+    if (post?.category) {
+      categoryCounts[post.category] = (categoryCounts[post.category] || 0) + 1
+    }
+    if (Array.isArray(post?.tags)) {
+      post.tags.forEach(tag => {
+        tagCounts[tag] = (tagCounts[tag] || 0) + 1
+      })
+    }
+  })
+
+  const categoryOptionNames = (props.categoryOptions || []).map(item => item.name)
+  const tagOptionNames = (props.tagOptions || []).map(item => item.name)
+  const categories = [
+    ...categoryOptionNames.filter(name => categoryCounts[name]),
+    ...Object.keys(categoryCounts).filter(
+      name => !categoryOptionNames.includes(name)
+    )
+  ]
+  const tags = [
+    ...tagOptionNames.filter(name => tagCounts[name]),
+    ...Object.keys(tagCounts).filter(name => !tagOptionNames.includes(name))
+  ]
+
+  const filteredGroups = groups
+    .map(year => ({
+      year,
+      posts: (archivePosts[year] || []).filter(post => {
+        if (activeCategory && post?.category !== activeCategory) return false
+        if (activeTag && !(post?.tags || []).includes(activeTag)) return false
+        return true
+      })
+    }))
+    .filter(group => group.posts.length > 0)
+  const filteredCount = filteredGroups.reduce(
+    (total, group) => total + group.posts.length,
+    0
+  )
+  const hasFilter = Boolean(activeCategory || activeTag)
 
   return (
     <PageShell title='归档' description='按时间整理的长期记录。' wide>
       <div className='flex flex-col gap-10'>
-        {groups.length > 0 ? (
-          groups.map(year => (
-            <section key={year}>
-              <h2 className='opc-eyebrow'>{year}</h2>
+        {allPosts.length > 0 && (
+          <div className='opc-archive-filters'>
+            <div className='opc-filter-row'>
+              <span className='opc-filter-label'>分类</span>
+              <div className='opc-filter-chips'>
+                <button
+                  type='button'
+                  aria-pressed={!activeCategory}
+                  className={`opc-filter-chip ${!activeCategory ? 'is-active' : ''}`}
+                  onClick={() => setActiveCategory('')}
+                >
+                  全部
+                </button>
+                {categories.map(name => (
+                  <button
+                    key={name}
+                    type='button'
+                    aria-pressed={activeCategory === name}
+                    className={`opc-filter-chip ${activeCategory === name ? 'is-active' : ''}`}
+                    onClick={() =>
+                      setActiveCategory(activeCategory === name ? '' : name)
+                    }
+                  >
+                    {name}
+                    <span className='opc-filter-count'>{categoryCounts[name]}</span>
+                  </button>
+                ))}
+                <SmartLink href='/category' className='opc-filter-link'>
+                  分类总览 →
+                </SmartLink>
+              </div>
+            </div>
+            <div className='opc-filter-row'>
+              <span className='opc-filter-label'>标签</span>
+              <div className='opc-filter-chips'>
+                <button
+                  type='button'
+                  aria-pressed={!activeTag}
+                  className={`opc-filter-chip ${!activeTag ? 'is-active' : ''}`}
+                  onClick={() => setActiveTag('')}
+                >
+                  全部
+                </button>
+                {tags.map(name => (
+                  <button
+                    key={name}
+                    type='button'
+                    aria-pressed={activeTag === name}
+                    className={`opc-filter-chip ${activeTag === name ? 'is-active' : ''}`}
+                    onClick={() => setActiveTag(activeTag === name ? '' : name)}
+                  >
+                    {name}
+                    <span className='opc-filter-count'>{tagCounts[name]}</span>
+                  </button>
+                ))}
+                <SmartLink href='/tag' className='opc-filter-link'>
+                  标签总览 →
+                </SmartLink>
+              </div>
+            </div>
+            {hasFilter && (
+              <div className='flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs'>
+                <span className='opc-muted'>筛选结果：{filteredCount} 篇</span>
+                <button
+                  type='button'
+                  className='opc-filter-reset'
+                  onClick={() => {
+                    setActiveCategory('')
+                    setActiveTag('')
+                  }}
+                >
+                  清除筛选
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {filteredGroups.length > 0 ? (
+          filteredGroups.map(group => (
+            <section key={group.year}>
+              <h2 className='opc-eyebrow'>{group.year}</h2>
               <div className='opc-records mt-4'>
-                {(props.archivePosts[year] || []).map(post => (
+                {group.posts.map(post => (
                   <PostCard
                     key={post.id || post.slug || post.title}
                     post={post}
@@ -1666,7 +2065,9 @@ const LayoutArchive = props => {
             </section>
           ))
         ) : (
-          <EmptyState />
+          <EmptyState
+            title={hasFilter ? '没有符合筛选条件的内容' : '暂无内容'}
+          />
         )}
       </div>
     </PageShell>
@@ -1679,7 +2080,7 @@ const LayoutCategoryIndex = props => (
       {(props.categoryOptions || []).map(category => (
         <SmartLink
           key={category.name}
-          href={`/category/${category.name}`}
+          href={getCategoryHref(category.name)}
           className='opc-secondary-action rounded-md border px-4 py-2 text-sm'
         >
           {category.name}
