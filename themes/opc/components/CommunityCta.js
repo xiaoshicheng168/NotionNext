@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import LazyImage from '@/components/LazyImage'
 
 const CATEGORY_ALIASES = {
   出海样本: '商业与经营',
@@ -57,7 +56,7 @@ const CommunityCta = ({ category, qrSrc = '/images/opc-community-qr.png' }) => {
       <div className='opc-community-action'>
         <button
           type='button'
-          className='opc-action opc-secondary-action opc-community-button'
+          className='opc-action opc-community-button'
           aria-expanded={showQr}
           aria-controls='opc-community-qr'
           onClick={() => setShowQr(value => !value)}
@@ -67,7 +66,9 @@ const CommunityCta = ({ category, qrSrc = '/images/opc-community-qr.png' }) => {
 
         {showQr && (
           <div id='opc-community-qr' className='opc-community-qr-panel'>
-            <LazyImage
+            {/* 二维码在展开后立即加载，避免懒加载占位图不触发可见性观察 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={qrSrc}
               alt='心想世程-OPC观察群二维码'
               className='opc-community-qr-image'
