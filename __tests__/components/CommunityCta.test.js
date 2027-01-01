@@ -1,15 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import CommunityCta from '@/themes/opc/components/CommunityCta'
 
-jest.mock('@/components/LazyImage', () => {
-  const MockLazyImage = ({ src, alt }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} />
-  )
-  MockLazyImage.displayName = 'MockLazyImage'
-  return MockLazyImage
-})
-
 describe('OPC CommunityCta', () => {
   it('switches copy by article category and reveals the QR code', () => {
     render(<CommunityCta category='医药与健康' />)
