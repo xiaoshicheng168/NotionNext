@@ -18,7 +18,7 @@ const BLOG = {
 
   AUTHOR: process.env.NEXT_PUBLIC_AUTHOR || '大橙子', // 您的昵称 例如 tangly1024
   BIO: process.env.NEXT_PUBLIC_BIO || '肖世程（大橙子）：医药大健康从业者与企业 AI 赋能实践者，立足佛山、广州，面向粤港澳大湾区。读一点世界，玩一点创意，做一点改变。', // 作者简介
-  LINK: process.env.NEXT_PUBLIC_LINK || 'https://tangly1024.com', // 网站地址
+  LINK: process.env.NEXT_PUBLIC_LINK || 'https://xiaoshicheng.cn', // 网站地址（Vercel 请显式配置 NEXT_PUBLIC_LINK 为正式域名）
   KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || '心想世程,肖世程,大橙子,医药大健康,企业AI赋能,数字化转型,智能体应用,佛山,广州,粤港澳大湾区,个人网站', // 网站关键词 英文逗号隔开
   BLOG_FAVICON: process.env.NEXT_PUBLIC_FAVICON || '/favicon.png', // blog favicon 配置, 默认使用 /public/favicon.ico，支持在线图片，如 https://img.imesong.com/favicon.png
   PWA_ENABLE: process.env.NEXT_PUBLIC_PWA_ENABLE || false, // 是否启用 PWA 安装入口；也可在 Notion_Config 中配置 PWA_ENABLE=true

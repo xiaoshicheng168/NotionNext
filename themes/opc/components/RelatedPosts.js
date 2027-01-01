@@ -1,12 +1,9 @@
 import LazyImage from '@/components/LazyImage'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
+import { getPostHref } from '@/lib/utils/postUrl'
 
 const isEnabled = value => value === true || value === 'true' || value === 1
-
-const resolveHref = post =>
-  post?.href ||
-  (post?.slug ? `/${String(post.slug).replace(/^\/+/, '')}` : '')
 
 /**
  * OPC 自动相关阅读。数据由服务端 getRecommendPost 生成，
@@ -20,7 +17,7 @@ const RelatedPosts = ({ posts }) => {
     Math.max(1, Math.floor(Number(siteConfig('OPC_RELATED_POST_COUNT', '3'))) || 3)
 
   const list = (Array.isArray(posts) ? posts : [])
-    .filter(post => post && resolveHref(post))
+    .filter(post => post && getPostHref(post))
     .slice(0, limit)
 
   if (list.length === 0) return null
@@ -35,7 +32,7 @@ const RelatedPosts = ({ posts }) => {
       </div>
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
         {list.map(post => {
-          const href = resolveHref(post)
+          const href = getPostHref(post)
           const cover = post.pageCoverThumbnail || post.pageCover
           const tags = Array.isArray(post.tags) ? post.tags.slice(0, 2) : []
           return (

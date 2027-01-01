@@ -113,10 +113,34 @@ describe('getRecommendPosts', () => {
     expect(getRecommendPosts(current, [other], 'bad')).toEqual([])
   })
 
-  test('只有 slug 时自动补全规范 href，不修改原 id 顺序之外的字段', () => {
+  test('只有 slug 时按文章前缀补全规范 href（默认 /article/<slug>）', () => {
     const current = mkPost({ id: 'cur', tags: ['a'] })
     const other = mkPost({ id: 'slug-only', tags: ['a'], href: '', slug: 'hello' })
     const result = getRecommendPosts(current, [other], 3)
-    expect(result[0].href).toBe('/hello')
+    expect(result[0].href).toBe('/article/hello')
+  })
+
+  test('href 缺失且 slug 带前导斜杠时规范化为 /article/<slug>', () => {
+    const current = mkPost({ id: 'cur', tags: ['a'] })
+    const other = mkPost({
+      id: 'slug-leading-slash',
+      tags: ['a'],
+      href: undefined,
+      slug: '/hello-world'
+    })
+    const result = getRecommendPosts(current, [other], 3)
+    expect(result[0].href).toBe('/article/hello-world')
+  })
+
+  test('href 与 slug 均无法构成站内链接时不推荐（无 href 兜底失败）', () => {
+    const current = mkPost({ id: 'cur', tags: ['a'] })
+    const external = mkPost({
+      id: 'external-slug',
+      tags: ['a'],
+      href: '',
+      slug: 'https://example.com/x'
+    })
+    const result = getRecommendPosts(current, [external], 3)
+    expect(result).toEqual([])
   })
 })
