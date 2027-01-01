@@ -7,6 +7,7 @@ import NotionPage from '@/components/NotionPage'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
+import { getPostHref as resolvePostHref } from '@/lib/utils/postUrl'
 import { themeConsoleStyle } from '@/lib/themeConsoleStyle'
 import { useRouter } from 'next/router'
 import { Moon, Sun } from '@/components/HeroIcons'
@@ -69,7 +70,6 @@ const parseDirection = value => {
   return { name, detail: details.join('|') || '持续实验和迭代' }
 }
 
-const getPostHref = post => post?.href || (post?.slug ? `/${post.slug}` : '#')
 const getCategoryHref = category =>
   category ? `/category/${encodeURIComponent(category)}` : '#'
 const getTagHref = tag => (tag ? `/tag/${encodeURIComponent(tag)}` : '#')
@@ -379,7 +379,7 @@ const PostCard = ({ post }) => {
     <div className='opc-record group block transition'>
       <div className={cover ? 'md:flex md:items-center md:gap-6' : ''}>
         <SmartLink
-          href={getPostHref(post)}
+          href={resolvePostHref(post) || '#'}
           className={`block min-w-0 flex-1 ${
             cover ? 'md:flex md:items-center md:gap-6' : ''
           }`}
