@@ -18,6 +18,7 @@ import { articleCard, brandCard } from '@/components/share/cards'
 import ShareBar from './components/ShareBar'
 import AuthorCard from './components/AuthorCard'
 import RelatedPosts from './components/RelatedPosts'
+import CommunityCta from './components/CommunityCta'
 
 const PosterShare = dynamic(() => import('@/components/share/Share'), {
   ssr: false
@@ -1412,6 +1413,115 @@ const Style = () => (
       border-top: 1px solid var(--opc-hairline);
     }
 
+    #theme-opc .opc-community-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-top: 2.25rem;
+      padding: 1.25rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 1rem;
+      background:
+        radial-gradient(
+          circle at 92% 0%,
+          var(--opc-accent-soft),
+          transparent 48%
+        ),
+        color-mix(in srgb, var(--opc-console-card) 88%, transparent);
+    }
+
+    #theme-opc .opc-community-copy {
+      min-width: 0;
+    }
+
+    #theme-opc .opc-community-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+      color: var(--opc-console-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    #theme-opc .opc-community-copy h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.6;
+      color: var(--opc-console-text);
+    }
+
+    #theme-opc .opc-community-copy p {
+      margin: 0.55rem 0 0;
+      color: var(--opc-console-text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+
+    #theme-opc .opc-community-action {
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    #theme-opc .opc-community-button {
+      min-height: 40px;
+      padding: 0 1rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    #theme-opc .opc-community-qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem;
+      border: 1px solid var(--opc-hairline);
+      border-radius: 0.9rem;
+      background: var(--opc-console-card);
+      box-shadow: 0 18px 45px rgb(15 23 42 / 14%);
+    }
+
+    #theme-opc .opc-community-qr-image {
+      display: block;
+      width: 168px;
+      height: 168px;
+      border-radius: 0.5rem;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    #theme-opc .opc-community-qr-panel span {
+      color: var(--opc-console-text-secondary);
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      #theme-opc .opc-community-cta {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      #theme-opc .opc-community-action {
+        align-items: stretch;
+      }
+
+      #theme-opc .opc-community-button {
+        width: 100%;
+      }
+
+      #theme-opc .opc-community-qr-panel {
+        align-self: center;
+      }
+    }
+
     #theme-opc .opc-post-comments > div {
       margin-bottom: 0;
     }
@@ -2020,6 +2130,7 @@ const LayoutSlug = props => {
               <ShareBar post={post} />
               <PosterShare card={articleCard(post)} label='海报分享' />
             </div>
+            <CommunityCta category={post?.category} />
             <RelatedPosts posts={props.recommendPosts} />
             <Comment
               frontMatter={post}
