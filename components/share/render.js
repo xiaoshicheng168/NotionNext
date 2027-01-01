@@ -1,5 +1,6 @@
 import qrcode from 'qrcode-generator'
 import { publicUrl, BRAND } from './cards'
+import { accentLineIndex, layoutBalancedLines } from './textLayout'
 
 // 配色与字体
 const ink = '#252820'
@@ -57,55 +58,6 @@ export function codeImage(card) {
   const ctx = canvas(720, 720)
   drawCode(ctx, card, 0, 0, 720)
   return ctx.canvas.toDataURL('image/png')
-}
-
-function wrap(ctx, text, width) {
-  let line = ''
-  const rows = []
-  for (const ch of Array.from(text.replace(/\s+/g, ' ').trim())) {
-    if (
-      line &&
-      ctx.measureText(line + ch).width > width &&
-      !/[，。！？、：；”）》]/.test(ch)
-    ) {
-      rows.push(line.trim())
-      line = ''
-    }
-    line += ch
-  }
-  if (line) rows.push(line.trim())
-  return rows
-}
-
-// 优先完整分句，避免第二行只剩一个字
-function balanced(ctx, value, width) {
-  const rows = wrap(ctx, value, width)
-  if (rows.length !== 2) return rows
-  const chars = Array.from(value)
-  let best = rows
-  let score = Infinity
-  for (let i = 2; i < chars.length - 1; i++) {
-    const left = chars.slice(0, i).join('').trim()
-    const right = chars.slice(i).join('').trim()
-    if (
-      !right ||
-      /^[，、。？！：；”）》]/.test(right) ||
-      /[“（《]$/.test(left) ||
-      (/[a-zA-Z0-9]$/.test(left) && /^[a-zA-Z0-9]/.test(right))
-    ) {
-      continue
-    }
-    const a = ctx.measureText(left).width
-    const b = ctx.measureText(right).width
-    if (Math.max(a, b) > width + 10) continue
-    const cost =
-      Math.abs(a - b) - (/[，；。、？！：”]$/.test(left) ? width * 0.6 : 0)
-    if (cost < score) {
-      best = [left, right]
-      score = cost
-    }
-  }
-  return best
 }
 
 async function loadImage(src) {
@@ -321,7 +273,8 @@ async function posterArticle(ctx, card) {
 
   const coverImg = await loadImage(card.cover)
   const covered =
-    card.cover && (await paintImage(ctx, coverImg, 80, 190, 920, 365, 'cover', 0.5, 0.38))
+    card.cover &&
+    (await paintImage(ctx, coverImg, 80, 190, 920, 365, 'cover', 0.5, 0.38))
 
   const top = covered ? 590 : 224
   let size = 88
@@ -329,7 +282,11 @@ async function posterArticle(ctx, card) {
   let body = []
   for (; size >= 48; size -= 4) {
     ctx.font = 'bold ' + size + 'px ' + serif
-    titles = balanced(ctx, card.title, 845)
+    titles = layoutBalancedLines(
+      card.title,
+      value => ctx.measureText(value).width,
+      845
+    )
     if (
       titles.length > 1 &&
       card.breakAfter &&
@@ -342,13 +299,18 @@ async function posterArticle(ctx, card) {
       }
     }
     ctx.font = '42px ' + serif
-    body = balanced(ctx, card.summary, 864)
+    body = layoutBalancedLines(
+      card.summary,
+      value => ctx.measureText(value).width,
+      864
+    )
     if (titles.length * size * 1.27 + body.length * 62 + 36 <= 1040 - top) break
   }
   size = Math.max(size, 48)
   const titleLimit = Math.max(1, Math.floor((1040 - top - 160) / (size * 1.27)))
   const shown = titles.slice(0, titleLimit)
   if (titles.length > shown.length) shown[shown.length - 1] += '…'
+  const accentIndex = accentLineIndex(shown)
   const count = Math.max(
     1,
     Math.floor((1040 - top - shown.length * size * 1.27 - 36) / 62)
@@ -362,7 +324,14 @@ async function posterArticle(ctx, card) {
       (1040 - top - shown.length * size * 1.27 - lines.length * 62 - 36) / 2
     )
   shown.forEach((s, i) => {
-    text(s, 82, y + size, 'bold ' + size + 'px ' + serif, i === 1 ? red : ink, 912)
+    text(
+      s,
+      82,
+      y + size,
+      'bold ' + size + 'px ' + serif,
+      i === accentIndex ? red : ink,
+      912
+    )
     y += size * 1.27
   })
   y += 36
