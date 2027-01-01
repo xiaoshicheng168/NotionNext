@@ -6,10 +6,12 @@ import { siteConfig } from '@/lib/config'
  * @param {*} param0
  * @returns
  */
-const Tabs = ({ className, children }) => {
+const Tabs = ({ className, children, hideSingleTab = false }) => {
   const [currentTab, setCurrentTab] = useState(0);
 
   const validChildren = children.filter(c => c);
+  const shouldHideSingleTab =
+    hideSingleTab || siteConfig('COMMENT_HIDE_SINGLE_TAB');
 
   if (validChildren.length === 0) {
     return <></>;
@@ -17,7 +19,7 @@ const Tabs = ({ className, children }) => {
 
   return (
     <div className={`mb-5 duration-200 ${className}`}>
-      {!(validChildren.length === 1 && siteConfig('COMMENT_HIDE_SINGLE_TAB')) && (
+      {!(validChildren.length === 1 && shouldHideSingleTab) && (
         <ul className="flex justify-center space-x-5 pb-4 dark:text-gray-400 text-gray-600 overflow-auto">
           {validChildren.map((item, index) => (
             <li key={index}
