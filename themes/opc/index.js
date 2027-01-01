@@ -1406,6 +1406,33 @@ const Style = () => (
       transition: color 0.18s ease;
     }
 
+    #theme-opc .opc-post-comments {
+      margin-top: 2.75rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--opc-hairline);
+    }
+
+    #theme-opc .opc-post-comments > div {
+      margin-bottom: 0;
+    }
+
+    #theme-opc .opc-post-comments section.rounded-md {
+      border-radius: 0.9rem;
+      border-color: var(--opc-hairline);
+      background: color-mix(in srgb, var(--opc-console-card) 82%, transparent);
+    }
+
+    #theme-opc .opc-post-comments textarea,
+    #theme-opc .opc-post-comments input {
+      border-color: var(--opc-hairline);
+      background: color-mix(in srgb, var(--opc-console-card) 72%, transparent);
+    }
+
+    #theme-opc .opc-post-comments textarea:focus,
+    #theme-opc .opc-post-comments input:focus {
+      border-color: var(--opc-accent-line);
+    }
+
     #theme-opc .opc-post-cover {
       display: block;
       border: 1px solid var(--opc-hairline);
@@ -1994,7 +2021,12 @@ const LayoutSlug = props => {
               <PosterShare card={articleCard(post)} label='海报分享' />
             </div>
             <RelatedPosts posts={props.recommendPosts} />
-            <Comment frontMatter={post} />
+            <Comment
+              frontMatter={post}
+              hideSingleTab
+              hideEmptyState
+              className='opc-post-comments'
+            />
           </>
         ) : (
           <EmptyState title='没有找到内容' />

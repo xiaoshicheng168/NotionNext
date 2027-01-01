@@ -5,6 +5,22 @@ import { getPostHref } from '@/lib/utils/postUrl'
 
 const isEnabled = value => value === true || value === 'true' || value === 1
 
+const CATEGORY_COLORS = {
+  'AI 与技术': '#2563eb',
+  '商业与经营': '#ea580c',
+  '医药与健康': '#16a34a',
+  '认知与成长': '#9333ea',
+  '生活与人文': '#db2777'
+}
+
+const CATEGORY_SHORT_LABELS = {
+  'AI 与技术': 'AI',
+  '商业与经营': '商',
+  '医药与健康': '医',
+  '认知与成长': '长',
+  '生活与人文': '活'
+}
+
 /**
  * OPC 自动相关阅读。数据由服务端 getRecommendPost 生成，
  * 排序/降级规则见 lib/utils/recommendPosts.js。
@@ -35,6 +51,10 @@ const RelatedPosts = ({ posts }) => {
           const href = getPostHref(post)
           const cover = post.pageCoverThumbnail || post.pageCover
           const tags = Array.isArray(post.tags) ? post.tags.slice(0, 2) : []
+          const tone = CATEGORY_COLORS[post.category] || '#64748b'
+          const shortLabel =
+            CATEGORY_SHORT_LABELS[post.category] ||
+            (post.category || '记').slice(0, 1)
           return (
             <SmartLink
               key={post.id || href}
@@ -50,11 +70,14 @@ const RelatedPosts = ({ posts }) => {
                 />
               ) : (
                 <div
-                  className='flex h-28 w-full items-center justify-center text-2xl font-semibold'
-                  style={{ background: 'var(--opc-accent-soft)' }}
+                  className='opc-post-cover-fallback relative flex h-36 w-full items-center justify-center overflow-hidden'
+                  style={{ '--opc-cover-tone': tone }}
                   aria-hidden='true'
                 >
-                  橙
+                  <span className='opc-cover-mark'>{shortLabel}</span>
+                  <span className='opc-cover-label'>
+                    {post.category || '心想世程'}
+                  </span>
                 </div>
               )}
               <div className='flex flex-1 flex-col p-4'>

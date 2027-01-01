@@ -18,7 +18,7 @@ const formatTime = value => {
 
 const getInitial = name => (name || '?').trim().slice(0, 1).toUpperCase()
 
-const NotionComments = ({ postId }) => {
+const NotionComments = ({ postId, hideEmptyState = false }) => {
   const [comments, setComments] = useState([])
   const [content, setContent] = useState('')
   const [author, setAuthor] = useState('')
@@ -320,7 +320,7 @@ const NotionComments = ({ postId }) => {
               </button>
             )}
           </>
-        ) : (
+        ) : hideEmptyState ? null : (
           <p className='rounded-md border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400'>
             还没有评论，来写第一条吧。
           </p>

@@ -14,7 +14,12 @@ import Artalk from './Artalk'
  * @param {*} param0
  * @returns
  */
-const Comment = ({ frontMatter, className }) => {
+const Comment = ({
+  frontMatter,
+  className,
+  hideSingleTab = false,
+  hideEmptyState = false
+}) => {
   const router = useRouter()
   const [shouldLoad, setShouldLoad] = useState(false)
   const commentRef = useRef(null)
@@ -109,7 +114,7 @@ const Comment = ({ frontMatter, className }) => {
       )}
 
       {shouldLoad && (
-        <Tabs>
+        <Tabs hideSingleTab={hideSingleTab}>
           {isCommentProviderEnabled(COMMENT_ARTALK_SERVER) && (
             <div key='Artalk'>
               <Artalk />
@@ -169,7 +174,10 @@ const Comment = ({ frontMatter, className }) => {
 
           {COMMENT_NOTION_ENABLE && (
             <div key='Notion'>
-              <NotionCommentsComponent postId={frontMatter.id} />
+              <NotionCommentsComponent
+                postId={frontMatter.id}
+                hideEmptyState={hideEmptyState}
+              />
             </div>
           )}
         </Tabs>
