@@ -56,6 +56,7 @@ const BLOG = {
   ...require('./conf/ai.config'), // AI 相关配置（AI摘要、AI聊天机器人等）
   ...require('./conf/performance.config'), // 性能优化配置
   ...require('./conf/top-tag.config'), // 置顶文章全局配置
+  ...require('./conf/opc.config'), // OPC 主题一期功能（分享条/作者卡/相关阅读）
 
   // 高级用法
   ...require('./conf/layout-map.config'), // 路由与布局映射自定义，例如自定义特定路由的页面布局

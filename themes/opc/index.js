@@ -14,6 +14,9 @@ import CONFIG from './config'
 import dynamic from 'next/dynamic'
 import { decryptEmail } from '@/lib/plugins/mailEncrypt'
 import { articleCard, brandCard } from '@/components/share/cards'
+import ShareBar from './components/ShareBar'
+import AuthorCard from './components/AuthorCard'
+import RelatedPosts from './components/RelatedPosts'
 
 const PosterShare = dynamic(() => import('@/components/share/Share'), {
   ssr: false
@@ -530,7 +533,7 @@ const QrPopover = ({ label, qr, anchor, onClose, hoverable = true }) => {
     closingRef.current = true
     clearTimer()
     setClosing(true)
-    window.setTimeout(onClose, 150)
+    window.setTimeout(() => onClose?.(), 150)
   }
 
   const scheduleClose = () => {
@@ -1782,9 +1785,12 @@ const LayoutSlug = props => {
           <>
             <ArticleHeader post={post} />
             <NotionPage {...props} />
-            <div className='flex flex-wrap items-center justify-between gap-3'>
-              <PosterShare card={articleCard(post)} label='分享' />
+            <AuthorCard />
+            <div className='mt-8 flex flex-wrap items-center justify-between gap-3'>
+              <ShareBar post={post} />
+              <PosterShare card={articleCard(post)} label='海报分享' />
             </div>
+            <RelatedPosts posts={props.recommendPosts} />
             <Comment frontMatter={post} />
           </>
         ) : (
