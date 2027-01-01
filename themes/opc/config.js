@@ -28,9 +28,10 @@ const CONFIG = {
     'AI 与一人公司|探索人与 AI 协作的更多可能,企业经营实验|从真实商业问题出发，寻找增长的新方法,游戏与决策实验|在游戏中理解概率、策略与决策,生活与认知实验|用好奇心重新认识日常生活', // 方法卡列表；格式「名称|说明」
   OPC_WORK_LINKS:
     'guandan|https://xiaoshicheng168.github.io/game-lab/guandan/,poker|https://xiaoshicheng168.github.io/game-lab/poker/', // 游戏作品直达链接；格式「slug|URL」
-  OPC_RECORDS_TITLE: '长期记录', // 记录段标题
+  OPC_FEATURED_WORK_SLUGS: 'poker,guandan,bullwhip', // 首页创意作品展示顺序；使用文章 slug 末段，逗号分隔
+  OPC_RECORDS_TITLE: '最新文章', // 记录段标题
   OPC_RECORDS_DESCRIPTION:
-    'AI、产品、写作和一人公司实验的公开记录，按时间累积。', // 记录段说明
+    '按发布时间整理的思考、方法与真实复盘；互动作品已单独放在上方展区。', // 记录段说明
   OPC_COLOR_PRIMARY: '#2563eb', // 浅色主色
   OPC_COLOR_BG: '#f8fafc', // 浅色页面背景
   OPC_COLOR_CARD: '#ffffff', // 浅色卡片背景

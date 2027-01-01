@@ -72,6 +72,21 @@ export async function getStaticProps(req) {
   props.creativeWorks =
     props.posts?.filter(page => page?.tags?.includes('设计作品')) || []
 
+  const getPublishTime = post => {
+    if (typeof post?.publishDate === 'number') return post.publishDate
+    const dateValue =
+      post?.publishDay || post?.date?.start_date || post?.date || ''
+    const parsed = dateValue ? Date.parse(dateValue) : NaN
+    return Number.isFinite(parsed) ? parsed : 0
+  }
+
+  // 首页最新文章：作品类内容进入独立展区，列表按发布日期而非最后编辑时间排序
+  props.homeLatestPosts = (props.posts || [])
+    .filter(page => !page?.tags?.includes('设计作品'))
+    .slice()
+    .sort((a, b) => getPublishTime(b) - getPublishTime(a))
+    .slice(0, 6)
+
   // 处理分页
   const POST_LIST_STYLE = siteConfig(
     'POST_LIST_STYLE',
@@ -133,6 +148,17 @@ export async function getStaticProps(req) {
     props.posts = cleanPostSummaries(props.posts)
   }
   props.latestPosts = cleanPostSummaries(props.latestPosts)
+
+  // 部分新增标签未配置颜色，开发环境序列化 getStaticProps 时会因 undefined 报错
+  props.tagOptions = (props.tagOptions || []).map(option => ({
+    ...option,
+    color: option.color || 'gray'
+  }))
+  props.categoryOptions = (props.categoryOptions || []).map(option => ({
+    ...option,
+    color: option.color || 'gray'
+  }))
+
   delete props.allPages
 
   return {

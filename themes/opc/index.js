@@ -74,14 +74,76 @@ const getCategoryHref = category =>
   category ? `/category/${encodeURIComponent(category)}` : '#'
 const getTagHref = tag => (tag ? `/tag/${encodeURIComponent(tag)}` : '#')
 
+const CATEGORY_DESCRIPTIONS = {
+  'AI 与技术': 'AI 工具、智能体协作与真实工作流实践。',
+  '商业与经营': '客户、谈判、营销、商业模式与经营复盘。',
+  '医药与健康': '医药渠道、健康习惯与专业内容观察。',
+  '认知与成长': '表达、学习、决策和个人成长记录。',
+  '生活与人文': '日常、城市、阅读、电影与生活感受。'
+}
+
+const getCategoryDescription = category =>
+  CATEGORY_DESCRIPTIONS[category] || '查看这个主题下的文章。'
+
+const CATEGORY_COLORS = {
+  'AI 与技术': '#2563eb',
+  '商业与经营': '#ea580c',
+  '医药与健康': '#16a34a',
+  '认知与成长': '#9333ea',
+  '生活与人文': '#db2777'
+}
+
+const CATEGORY_SHORT_LABELS = {
+  'AI 与技术': 'AI',
+  '商业与经营': '商',
+  '医药与健康': '医',
+  '认知与成长': '长',
+  '生活与人文': '活'
+}
+
+const getSlugKey = slug =>
+  String(slug || '')
+    .split('/')
+    .filter(Boolean)
+    .pop()
+
 /** 作品直达链接：按 slug 匹配 OPC_WORK_LINKS（slug 可能带 article/ 前缀，取末段比对） */
 const getWorkLink = slug => {
-  if (!slug) return null
-  const key = String(slug).split('/').filter(Boolean).pop()
+  const key = getSlugKey(slug)
+  if (!key) return null
   const entry = list('OPC_WORK_LINKS').find(
     item => item.split('|')[0] === key
   )
   return entry ? entry.split('|').slice(1).join('|') : null
+}
+
+const PostThumbnail = ({ post }) => {
+  const cover = post?.pageCoverThumbnail || post?.pageCover
+  const category = post?.category
+  const tone = CATEGORY_COLORS[category] || '#64748b'
+  const shortLabel =
+    CATEGORY_SHORT_LABELS[category] || (category || '记').slice(0, 1)
+
+  if (cover) {
+    return (
+      <LazyImage
+        src={cover}
+        alt={`${post?.title || '文章'} 封面`}
+        className='opc-post-cover mb-4 h-52 w-full rounded-lg object-cover sm:h-60 md:mb-0 md:h-40 md:w-56 md:shrink-0'
+      />
+    )
+  }
+
+  return (
+    <div
+      className='opc-post-cover opc-post-cover-fallback mb-4 h-52 w-full rounded-lg sm:h-60 md:mb-0 md:h-40 md:w-56 md:shrink-0'
+      style={{ '--opc-cover-tone': tone }}
+      aria-hidden='true'
+    >
+      <span className='opc-cover-mark'>{shortLabel}</span>
+      <span className='opc-cover-label'>{category || '心想世程'}</span>
+    </div>
+  )
 }
 
 /* ------------------------------------------------------------------ *
@@ -369,64 +431,53 @@ const MethodPanel = () => {
   )
 }
 
-const PostCard = ({ post }) => {
-  const cover = post?.pageCoverThumbnail || post?.pageCover
+const PostCard = ({ post, showThumbnail = true }) => {
   const workLink = getWorkLink(post?.slug)
   const category = post?.category
   const tags = Array.isArray(post?.tags) ? post.tags : []
 
   return (
     <div className='opc-record group block transition'>
-      <div className={cover ? 'md:flex md:items-center md:gap-6' : ''}>
+      <div className={showThumbnail ? 'md:flex md:items-center md:gap-6' : ''}>
         <SmartLink
           href={resolvePostHref(post) || '#'}
           className={`block min-w-0 flex-1 ${
-            cover ? 'md:flex md:items-center md:gap-6' : ''
+            showThumbnail ? 'md:flex md:items-center md:gap-6' : ''
           }`}
         >
-          {cover && (
-            <LazyImage
-              src={cover}
-              alt={`${post?.title || '文章'} 封面`}
-              className='mb-4 h-56 w-full rounded-md object-cover sm:h-64 md:mb-0 md:h-48 md:w-[35%] md:max-w-[360px] md:min-w-[260px]'
-            />
-          )}
-          <div className={`min-w-0 flex-1 ${cover ? 'md:py-4 md:pr-3' : ''}`}>
+          {showThumbnail && <PostThumbnail post={post} />}
+          <div
+            className={`min-w-0 flex-1 ${
+              showThumbnail ? 'md:py-4 md:pr-3' : ''
+            }`}
+          >
             <div className='flex items-baseline justify-between gap-4'>
               <div className='flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1'>
                 <span className='opc-muted text-xs tabular-nums'>
                   {post?.publishDay || post?.lastEditedDay || '长期记录'}
                 </span>
-                <h3
-                  className={`font-semibold ${
-                    cover ? 'text-lg md:text-xl' : 'text-base'
-                  }`}
-                >
+                <h3 className='text-base font-semibold md:text-lg'>
                   {post?.title}
                 </h3>
               </div>
-              {cover && (
+              {showThumbnail && (
                 <span
                   aria-hidden='true'
-                  className='opc-record-arrow opc-muted shrink-0 text-lg transition'
+                  className='opc-record-arrow opc-muted hidden shrink-0 text-lg transition md:block'
                 >
                   ↗
                 </span>
               )}
             </div>
             {post?.summary && (
-              <p
-                className={`opc-muted mt-2 line-clamp-2 text-sm leading-6 ${
-                  cover ? 'max-w-2xl' : ''
-                }`}
-              >
+              <p className='opc-muted mt-2 line-clamp-2 text-sm leading-6'>
                 {post.summary}
               </p>
             )}
           </div>
         </SmartLink>
         {workLink && (
-          <div className={`shrink-0 ${cover ? 'md:pl-2' : 'mt-3'}`}>
+          <div className={`shrink-0 ${showThumbnail ? 'md:pl-2' : 'mt-3'}`}>
             <a
               href={workLink}
               target='_blank'
@@ -463,9 +514,48 @@ const PostCard = ({ post }) => {
   )
 }
 
-const RECORDS_PREVIEW = 4
+const RECORDS_PREVIEW = 6
 
-const RecordsPanel = ({ posts, postCount }) => {
+const CategoryGrid = ({ categories }) => {
+  if (!Array.isArray(categories) || categories.length === 0) return null
+
+  return (
+    <div className='opc-category-entry'>
+      <div className='mb-4 flex items-end justify-between gap-4'>
+        <div>
+          <h3 className='text-base font-semibold'>按主题浏览</h3>
+          <p className='opc-muted mt-1 text-sm leading-6'>
+            从你正在关心的问题进入，而不只是按时间翻页。
+          </p>
+        </div>
+        <SmartLink href='/category' className='opc-filter-link shrink-0'>
+          全部分类 →
+        </SmartLink>
+      </div>
+      <div className='opc-method-grid'>
+        {categories.map(category => (
+          <SmartLink
+            key={category.name}
+            href={getCategoryHref(category.name)}
+            className='opc-method-card block'
+          >
+            <div className='flex items-center justify-between gap-3'>
+              <span className='text-sm font-semibold'>{category.name}</span>
+              <span className='opc-muted shrink-0 text-xs tabular-nums'>
+                {category.count || 0} 篇 ↗
+              </span>
+            </div>
+            <p className='opc-muted mt-2 text-xs leading-5'>
+              {getCategoryDescription(category.name)}
+            </p>
+          </SmartLink>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const RecordsPanel = ({ posts, postCount, categories }) => {
   const list = (posts || []).slice(0, RECORDS_PREVIEW)
   const totalPosts = postCount ?? posts?.length ?? 0
 
@@ -492,28 +582,45 @@ const RecordsPanel = ({ posts, postCount }) => {
           <EmptyState title='还没有公开记录' />
         )}
       </div>
+      <CategoryGrid categories={categories} />
     </section>
   )
 }
 
-const WorksPanel = ({ works }) => (
-  <section id='works' className='opc-block'>
-    <SectionHead
-      index='03 / 作品'
-      title='创意作品'
-      description='把想法做成可玩、可看、可用的东西。'
-    />
-    <div className='opc-records'>
-      {(works || []).length > 0 ? (
-        works.map(post => (
-          <PostCard key={post.slug || post.title} post={post} />
-        ))
-      ) : (
-        <EmptyState title='作品整理中' />
-      )}
-    </div>
-  </section>
-)
+const WorksPanel = ({ works }) => {
+  const featuredKeys = list('OPC_FEATURED_WORK_SLUGS')
+  const selectedWorks = (works || [])
+    .map(post => ({ post, key: getSlugKey(post?.slug) }))
+    .filter(({ key }) => featuredKeys.includes(key))
+    .sort(
+      (a, b) =>
+        featuredKeys.indexOf(a.key) - featuredKeys.indexOf(b.key)
+    )
+    .map(({ post }) => post)
+
+  return (
+    <section id='works' className='opc-block'>
+      <SectionHead
+        index='03 / 作品'
+        title='创意作品'
+        description='把想法做成可玩、可看、可用的东西。'
+      />
+      <div className='opc-records'>
+        {selectedWorks.length > 0 ? (
+          selectedWorks.map(post => (
+            <PostCard
+              key={post.slug || post.title}
+              post={post}
+              showThumbnail={false}
+            />
+          ))
+        ) : (
+          <EmptyState title='作品整理中' />
+        )}
+      </div>
+    </section>
+  )
+}
 
 const QrPopover = ({ label, qr, anchor, onClose, hoverable = true }) => {
   const ref = useRef(null)
@@ -1299,6 +1406,96 @@ const Style = () => (
       transition: color 0.18s ease;
     }
 
+    #theme-opc .opc-post-cover {
+      display: block;
+      border: 1px solid var(--opc-hairline);
+      background: color-mix(in srgb, var(--opc-console-card) 82%, transparent);
+    }
+
+    #theme-opc .opc-post-cover-fallback {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--opc-cover-tone, var(--opc-console-primary));
+      background:
+        radial-gradient(
+          circle at 82% 18%,
+          color-mix(in srgb, var(--opc-cover-tone, #2563eb) 22%, transparent),
+          transparent 42%
+        ),
+        radial-gradient(
+          circle at 12% 88%,
+          color-mix(in srgb, var(--opc-cover-tone, #2563eb) 14%, transparent),
+          transparent 38%
+        ),
+        linear-gradient(
+          135deg,
+          color-mix(
+            in srgb,
+            var(--opc-cover-tone, #2563eb) 10%,
+            var(--opc-console-card)
+          ),
+          color-mix(
+            in srgb,
+            var(--opc-cover-tone, #2563eb) 4%,
+            var(--opc-console-card)
+          )
+        );
+    }
+
+    #theme-opc .opc-post-cover-fallback::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(
+          color-mix(in srgb, var(--opc-cover-tone, #2563eb) 10%, transparent) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--opc-cover-tone, #2563eb) 10%, transparent) 1px,
+          transparent 1px
+        );
+      background-size: 28px 28px;
+      mask-image: linear-gradient(135deg, transparent 0%, #000 100%);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    #theme-opc .opc-cover-mark {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 750;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      opacity: 0.88;
+      text-shadow: 0 10px 30px color-mix(in srgb, var(--opc-cover-tone, #2563eb) 18%, transparent);
+    }
+
+    #theme-opc .opc-cover-label {
+      position: absolute;
+      left: 0.9rem;
+      bottom: 0.75rem;
+      z-index: 1;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid color-mix(in srgb, var(--opc-cover-tone, #2563eb) 22%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--opc-console-card) 72%, transparent);
+      font-size: 0.7rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    #theme-opc .opc-category-entry {
+      margin-top: 2.25rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--opc-hairline);
+    }
+
     /* 社交 */
     #theme-opc .opc-social {
       display: flex;
@@ -1702,7 +1899,9 @@ const LayoutBase = ({ children }) => (
 const LayoutIndex = props => {
   const siteIcon = '/brand/avatar-square.png'
   const siteCover = '/brand/london-street.jpeg'
-  const posts = props?.posts || []
+  const posts = props?.homeLatestPosts?.length
+    ? props.homeLatestPosts
+    : props?.posts || []
 
   return (
     <main>
@@ -1710,7 +1909,11 @@ const LayoutIndex = props => {
       <DirectionsPanel />
       <MethodPanel />
       <WorksPanel works={props?.creativeWorks || []} />
-      <RecordsPanel posts={posts} postCount={props?.postCount} />
+      <RecordsPanel
+        posts={posts}
+        postCount={props?.postCount}
+        categories={props?.categoryOptions || []}
+      />
       <SocialPanel />
     </main>
   )
