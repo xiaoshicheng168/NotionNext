@@ -1472,8 +1472,24 @@ const Style = () => (
     #theme-opc .opc-community-button {
       min-height: 40px;
       padding: 0 1rem;
+      border: 1px solid var(--opc-accent-line);
+      border-radius: 0.75rem;
+      background: color-mix(in srgb, var(--opc-console-card) 88%, transparent);
+      color: var(--opc-console-primary);
       font-size: 0.82rem;
+      font-weight: 650;
       white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease;
+    }
+
+    #theme-opc .opc-community-button:hover {
+      border-color: var(--opc-console-primary);
+      background: var(--opc-accent-soft);
+      transform: translateY(-1px);
     }
 
     #theme-opc .opc-community-qr-panel {
